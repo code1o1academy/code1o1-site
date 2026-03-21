@@ -1,0 +1,1582 @@
+import { useState, useEffect } from "react";
+
+const COURSES = [
+  { id:"foundations", icon:"🧱", level:"beginner", levelLabel:"Beginner",
+    name:"Foundations of Coding",
+    desc:"Start with Scratch to master logic visually, then move to real Python using our unique translation method. Perfect for complete beginners.",
+    duration:"12 Weeks", fee:"₹21,600", age:"10–12 yrs",
+    outcome:"Build an Obstacle Dodger arcade game + Python Mini Game Collection" },
+  { id:"python1", icon:"🐍", level:"beginner", levelLabel:"Beginner",
+    name:"Python Essentials",
+    desc:"Dive into Python from scratch. Write clean scripts, solve real problems, build projects that actually run. Your gateway to AI and beyond.",
+    duration:"14 Weeks", fee:"₹19,600", age:"10–16 yrs",
+    outcome:"Build games, data scripts, and a full capstone Python application" },
+  { id:"python2", icon:"⚡", level:"intermediate", levelLabel:"Intermediate",
+    name:"Advanced Python — Beyond the Basics",
+    desc:"Stop just writing code — start designing it. Covers algorithmic thinking, OOP, data processing, and a first taste of AI thinking.",
+    duration:"14 Weeks", fee:"₹22,400", age:"12+ yrs",
+    outcome:"Build a Multi-Level Game, Smart System, or Data Explorer" },
+  { id:"webdev", icon:"🌐", level:"beginner", levelLabel:"Beginner",
+    name:"Web Development Mastery",
+    desc:"From zero to front-end specialist. HTML, CSS, JavaScript, Bootstrap — all while building real projects you will actually be proud to show off.",
+    duration:"14–16 Weeks", fee:"₹22,400", age:"12–18 yrs",
+    outcome:"Build a stunning multi-page responsive portfolio website" },
+  { id:"oop", icon:"🏗️", level:"intermediate", levelLabel:"Intermediate",
+    name:"Object Oriented Programming",
+    desc:"Think like a software architect. Master OOP principles in C++ with insights from Java — classes, inheritance, polymorphism, real systems.",
+    duration:"14–16 Weeks", fee:"₹22,400", age:"13–18 yrs",
+    outcome:"Design and present a complete software system in C++ or Java" },
+  { id:"aiml", icon:"🤖", level:"intermediate", levelLabel:"Intermediate",
+    name:"AI and ML — The Fields Broken Down",
+    desc:"Use Python to explore data, build predictive models, and understand the intelligence behind real apps. From regression to clustering.",
+    duration:"16 Weeks", fee:"₹22,400", age:"13–18 yrs",
+    outcome:"Build ML models and a full capstone AI project on real-world data" },
+  { id:"finance", icon:"📈", level:"advanced", levelLabel:"Advanced",
+    name:"Python for Finance",
+    desc:"Combine coding with financial intelligence. Live market data, trading strategy backtests, and professional dashboards. Bonus: industry sessions.",
+    duration:"20 Weeks", fee:"₹30,000", age:"17–19 yrs",
+    outcome:"Build stock analysis tools, a Strategy Backtester and Factor Report" },
+  { id:"camp", icon:"🏕️", level:"beginner", levelLabel:"Beginner",
+    name:"Coding Camp",
+    desc:"A 4-week intensive bootcamp for complete beginners. Scratch games, websites, Python basics, and your first AI intro — all in one sprint.",
+    duration:"1 Month", fee:"On Request", age:"10–18 yrs",
+    outcome:"Final showcase with games, a website, and Python programs" },
+];
+
+const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #e9eaec;
+    --blue: #0f4c81;
+    --blue-hover: #1460a3;
+    --blue-lt: #daeaf7;
+    --white: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --border: rgba(15,76,129,0.1);
+    --shadow: 0 2px 16px rgba(15,76,129,0.07);
+    --shadow-lg: 0 8px 40px rgba(15,76,129,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-pill: 999px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--blue); color: white; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+  img { max-width: 100%; display: block; }
+  button { font-family: 'Poppins', sans-serif; cursor: pointer; }
+
+  /* NAV */
+  .c-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    height: 68px;
+    background: rgba(233,234,236,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 6%;
+    justify-content: space-between;
+  }
+
+  .c-nav-logo {
+    display: flex; align-items: center; gap: 0px;
+    background: none; border: none; padding: 0;
+    cursor: pointer;
+  }
+  .nav-logo-img {
+    height: 34px;
+    object-fit: contain;
+  }
+  .c-nav-logo-text {
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--blue); letter-spacing: -0.03em;
+  }
+
+  .c-nav-links {
+    display: flex; align-items: center; gap: 2rem;
+  }
+
+  .c-nav-link {
+    font-size: 0.875rem; font-weight: 500;
+    color: var(--muted); background: none; border: none;
+    padding: 4px 0; position: relative; transition: color 0.2s;
+  }
+
+  .c-nav-link::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+    height: 2px; background: var(--blue); border-radius: 2px;
+    transform: scaleX(0); transition: transform 0.2s;
+    transform-origin: left;
+  }
+
+  .c-nav-link:hover { color: var(--blue); }
+  .c-nav-link:hover::after { transform: scaleX(1); }
+  .c-nav-link.active { color: var(--blue); }
+  .c-nav-link.active::after { transform: scaleX(1); }
+
+  .c-nav-cta {
+    background: var(--blue); color: white;
+    font-size: 0.85rem; font-weight: 600;
+    padding: 0.55rem 1.4rem;
+    border-radius: var(--radius-pill); border: none;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(15,76,129,0.28);
+  }
+
+  .c-nav-cta:hover {
+    background: var(--blue-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(15,76,129,0.35);
+  }
+
+  .c-hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    background: none; border: none; padding: 4px;
+  }
+
+  .c-hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--blue); border-radius: 2px; transition: all 0.3s;
+  }
+
+  .c-mob-menu {
+    display: none; position: fixed;
+    top: 68px; left: 0; right: 0; z-index: 999;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 6%;
+    flex-direction: column; gap: 4px;
+    box-shadow: var(--shadow);
+  }
+
+  .c-mob-menu.open { display: flex; }
+
+  .c-mob-link {
+    font-size: 0.95rem; font-weight: 500;
+    color: var(--muted); background: none; border: none;
+    text-align: left; padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.2s;
+  }
+
+  .c-mob-link:hover { color: var(--blue); }
+
+  @media (max-width: 768px) {
+    .c-nav-links { display: none; }
+    .c-hamburger { display: flex; }
+  }
+
+  /* BUTTONS */
+  .btn-blue {
+    background: var(--blue); color: white;
+    font-size: 0.95rem; font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: var(--radius-pill); border: none;
+    transition: all 0.22s;
+    box-shadow: 0 4px 18px rgba(15,76,129,0.25);
+    display: inline-block;
+  }
+
+  .btn-blue:hover {
+    background: var(--blue-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(15,76,129,0.32);
+  }
+
+  .btn-outline {
+    background: transparent; color: var(--blue);
+    font-size: 0.95rem; font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: var(--radius-pill);
+    border: 2px solid rgba(15,76,129,0.25);
+    transition: all 0.22s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--blue);
+    background: var(--blue-lt);
+  }
+
+  .btn-white {
+    background: white; color: var(--blue);
+    font-size: 1rem; font-weight: 700;
+    padding: 0.95rem 2.25rem;
+    border-radius: var(--radius-pill); border: none;
+    transition: all 0.22s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    display: inline-block;
+  }
+
+  .btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+
+  /* LABEL PILL */
+  .label-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--blue); background: var(--blue-lt);
+    padding: 0.3rem 0.9rem; border-radius: var(--radius-pill);
+    border: 1px solid rgba(15,76,129,0.15);
+    margin-bottom: 1.1rem;
+  }
+
+  .label-pill-white {
+    color: rgba(255,255,255,0.75);
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  /* HEADINGS */
+  .h1 {
+    font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+    font-weight: 800; line-height: 1.08;
+    letter-spacing: -0.025em; color: var(--ink);
+  }
+
+  .h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+    font-weight: 800; line-height: 1.12;
+    letter-spacing: -0.02em; color: var(--ink);
+    margin-bottom: 0.9rem;
+  }
+
+  .h2 em { font-style: italic; color: var(--blue); }
+  .h1 em { font-style: italic; color: var(--blue); }
+
+  .sub-text {
+    color: var(--muted); font-size: 1.05rem;
+    max-width: 500px; line-height: 1.75;
+  }
+
+  /* SECTION */
+  .section {
+    padding: 5.5rem 6%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* HERO */
+  .hero-wrap {
+    padding-top: 68px;
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 65% 55% at 5% 95%, rgba(15,76,129,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 45% at 95% 5%, rgba(15,76,129,0.05) 0%, transparent 60%),
+      var(--bg);
+  }
+
+  .hero-blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(70px); pointer-events: none; opacity: 0.6;
+  }
+
+  .hero-blob-1 {
+    width: 500px; height: 500px;
+    background: rgba(15,76,129,0.08);
+    top: -100px; right: -100px;
+  }
+
+  .hero-blob-2 {
+    width: 350px; height: 350px;
+    background: rgba(15,76,129,0.06);
+    bottom: -80px; left: 8%;
+  }
+
+  .hero-inner {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 1200px; margin: 0 auto;
+    padding: 4rem 6%;
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 3rem; align-items: center;
+  }
+
+  @media (max-width: 960px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-card-col { display: none; }
+  }
+
+  .hero-pill-dot {
+    width: 7px; height: 7px;
+    background: var(--blue); border-radius: 50%;
+    animation: dot-pulse 2s ease infinite;
+  }
+
+  @keyframes dot-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+
+  .hero-h1 { margin: 0 0 1.5rem; }
+
+  .hero-sub {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 480px; line-height: 1.75;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    align-items: center; margin-bottom: 3.5rem;
+  }
+
+  .hero-stats {
+    display: flex; gap: 2.5rem; flex-wrap: wrap;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-n {
+    font-size: 2rem; font-weight: 800;
+    color: var(--blue); line-height: 1;
+  }
+
+  .stat-l {
+    font-size: 0.76rem; font-weight: 500;
+    color: var(--muted); margin-top: 3px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  /* HERO CARD */
+  .hero-card {
+    background: var(--white); border-radius: 24px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+  }
+
+  .hero-card-badge {
+    position: absolute; top: -14px; right: 20px;
+    background: var(--blue); color: white;
+    font-size: 0.75rem; font-weight: 700;
+    padding: 0.35rem 1rem; border-radius: var(--radius-pill);
+    box-shadow: 0 4px 14px rgba(15,76,129,0.35);
+  }
+
+  .hero-card-head {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 1.4rem;
+  }
+
+  .hero-card-av {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--blue-lt);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+
+  .hero-card-name { font-weight: 700; font-size: 0.9rem; }
+  .hero-card-sub { font-size: 0.75rem; color: var(--muted); }
+
+  .hero-card-row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg); border-radius: 12px;
+    padding: 0.8rem 1rem; margin-bottom: 0.6rem;
+    transition: transform 0.2s;
+  }
+
+  .hero-card-row:hover { transform: translateX(4px); }
+
+  .hero-card-row-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--blue-lt);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+
+  .hero-card-row-name { font-weight: 600; font-size: 0.84rem; }
+
+  .hero-card-tag {
+    display: inline-block; font-size: 0.68rem; font-weight: 600;
+    color: var(--blue); background: var(--blue-lt);
+    padding: 2px 7px; border-radius: var(--radius-pill);
+    margin-top: 2px;
+  }
+
+  .hero-card-quote {
+    margin-top: 1.1rem; background: #f0f7ff;
+    border-radius: 12px; padding: 0.9rem 1rem;
+    font-size: 0.8rem; color: var(--blue);
+    font-weight: 500; line-height: 1.6;
+  }
+
+  /* PROOF STRIP */
+  .proof-strip {
+    background: var(--blue); padding: 3rem 6%;
+  }
+
+  .proof-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .proof-item { text-align: center; }
+  .proof-n { font-size: 2.2rem; font-weight: 800; color: white; line-height: 1; }
+  .proof-l { font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* CARDS — BUILDS */
+  .builds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem; margin-top: 2.5rem;
+  }
+
+  .build-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 1.75rem;
+    border: 1.5px solid transparent;
+    box-shadow: var(--shadow);
+    transition: all 0.28s;
+  }
+
+  .build-card:hover {
+    border-color: rgba(15,76,129,0.15);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .build-emoji { font-size: 2rem; margin-bottom: 0.9rem; }
+  .build-title { font-weight: 700; font-size: 0.97rem; margin-bottom: 0.4rem; }
+  .build-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.65; }
+
+  /* CARDS — COURSES */
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+
+  .course-card {
+    background: var(--white); border-radius: 20px;
+    padding: 2rem; display: flex; flex-direction: column;
+    border: 1.5px solid transparent;
+    box-shadow: var(--shadow);
+    transition: all 0.28s;
+  }
+
+  .course-card:hover {
+    border-color: rgba(15,76,129,0.18);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .course-level {
+    display: inline-block; font-size: 0.7rem;
+    font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 0.28rem 0.85rem;
+    border-radius: var(--radius-pill);
+    margin-bottom: 1rem;
+  }
+
+  .lv-beginner { background: #e8f9ef; color: #1a7a4a; }
+  .lv-intermediate { background: #fff3e0; color: #b35a00; }
+  .lv-advanced { background: var(--blue-lt); color: var(--blue); }
+
+  .course-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+  .course-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; line-height: 1.3; }
+  .course-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.65; flex: 1; margin-bottom: 1.5rem; }
+
+  .course-meta {
+    display: flex; gap: 1.25rem; flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .meta-item { font-size: 0.78rem; }
+  .meta-item strong { display: block; color: var(--ink); font-weight: 600; }
+  .meta-item span { color: var(--muted); }
+
+  .course-outcome {
+    font-size: 0.8rem; color: var(--blue); font-weight: 500;
+    background: var(--blue-lt); border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem; margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .btn-course {
+    background: transparent; color: var(--blue);
+    font-size: 0.875rem; font-weight: 600;
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--radius-pill);
+    border: 2px solid rgba(15,76,129,0.22);
+    transition: all 0.2s; text-align: center; width: 100%;
+  }
+
+  .btn-course:hover { background: var(--blue); color: white; border-color: var(--blue); }
+
+  /* WHY SECTION */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+
+  .why-card {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 2rem;
+    transition: all 0.25s;
+  }
+
+  .why-card:hover {
+    background: rgba(255,255,255,0.15);
+    transform: translateY(-3px);
+  }
+
+  .why-icon { font-size: 1.9rem; margin-bottom: 0.9rem; }
+  .why-title { font-size: 1rem; font-weight: 700; color: white; margin-bottom: 0.5rem; }
+  .why-desc { font-size: 0.86rem; color: rgba(255,255,255,0.62); line-height: 1.7; }
+
+  /* STEPS */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem; margin-top: 2.5rem;
+  }
+
+  .step-card {
+    background: var(--white); border-radius: 20px;
+    padding: 2rem; position: relative;
+    box-shadow: var(--shadow); transition: transform 0.25s;
+  }
+
+  .step-card:hover { transform: translateY(-4px); }
+
+  .step-badge {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--blue); color: white;
+    font-weight: 800; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .step-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+  .step-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
+  .step-arrow { position: absolute; right: -1.1rem; top: 2.2rem; color: var(--border); font-size: 1.5rem; z-index: 2; }
+  @media (max-width: 640px) { .step-arrow { display: none; } }
+
+  /* TESTIMONIALS */
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+
+  .testi-card {
+    background: var(--white); border-radius: 20px;
+    padding: 2rem; border: 1px solid var(--border);
+    transition: box-shadow 0.25s;
+  }
+
+  .testi-card:hover { box-shadow: var(--shadow); }
+
+  .testi-av {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blue-lt);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin-bottom: 1.1rem;
+  }
+
+  .testi-stars { color: #f59e0b; font-size: 0.95rem; letter-spacing: 2px; margin-bottom: 0.9rem; }
+  .testi-quote { font-size: 0.88rem; color: var(--ink); line-height: 1.75; font-style: italic; margin-bottom: 1.4rem; }
+  .testi-name { font-weight: 700; font-size: 0.9rem; }
+  .testi-role { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: var(--blue); text-align: center;
+    padding: 6rem 6%; position: relative; overflow: hidden;
+  }
+
+  .cta-blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(70px); pointer-events: none;
+  }
+
+  .cta-blob-1 { width: 420px; height: 420px; background: rgba(255,255,255,0.06); top: -120px; right: -80px; }
+  .cta-blob-2 { width: 300px; height: 300px; background: rgba(255,255,255,0.04); bottom: -80px; left: -50px; }
+
+  .cta-inner { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
+  .cta-h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; color: white; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem; }
+  .cta-sub { color: rgba(255,255,255,0.68); font-size: 1.05rem; line-height: 1.75; margin-bottom: 2.5rem; }
+  .cta-note { color: rgba(255,255,255,0.45); font-size: 0.82rem; margin-top: 1.1rem; }
+
+  /* CONTACT PAGE */
+  .contact-page { padding-top: 68px; }
+
+  .contact-grid {
+    max-width: 1200px; margin: 0 auto;
+    padding: 4rem 6%;
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 4rem; align-items: start;
+  }
+
+  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+
+  .form-box {
+    background: var(--white); border-radius: 24px;
+    padding: 2.5rem; box-shadow: var(--shadow-lg);
+  }
+
+  .form-label {
+    display: block; font-size: 0.77rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--muted); margin-bottom: 0.5rem;
+  }
+
+  .form-input {
+    width: 100%; background: var(--bg);
+    border: 1.5px solid transparent; border-radius: var(--radius-sm);
+    padding: 0.82rem 1.1rem; font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem; color: var(--ink); outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input::placeholder { color: #b0b5bd; }
+  .form-input:focus { border-color: rgba(15,76,129,0.38); background: white; }
+
+  .form-select {
+    width: 100%; background: var(--bg);
+    border: 1.5px solid transparent; border-radius: var(--radius-sm);
+    padding: 0.82rem 1.1rem; font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem; color: var(--ink); outline: none;
+    appearance: none; transition: border-color 0.2s;
+  }
+
+  .form-select:focus { border-color: rgba(15,76,129,0.38); background: white; }
+  .form-group { margin-bottom: 1.25rem; }
+
+  .success-box {
+    background: #f0f8ff; border: 1.5px solid rgba(15,76,129,0.2);
+    border-radius: 16px; padding: 2.5rem; text-align: center;
+  }
+
+  .success-emoji { font-size: 3rem; margin-bottom: 1rem; }
+  .success-title { font-weight: 700; font-size: 1.15rem; margin-bottom: 0.75rem; }
+  .success-sub { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+  /* CONTACT ASIDE */
+  .contact-aside h2 {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 800; line-height: 1.2; letter-spacing: -0.02em;
+    margin-bottom: 1rem; color: var(--ink);
+  }
+
+  .contact-aside p { color: var(--muted); font-size: 0.95rem; line-height: 1.75; margin-bottom: 2rem; }
+
+  .c-detail { display: flex; gap: 14px; margin-bottom: 1.5rem; align-items: flex-start; }
+
+  .c-detail-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--blue-lt);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+
+  .c-detail-label {
+    font-size: 0.74rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 3px; display: block;
+  }
+
+  .c-detail-val { font-size: 0.9rem; color: var(--ink); }
+  .c-detail-val a { color: var(--blue); text-decoration: none; font-weight: 500; }
+
+  .wa-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #25d366; color: black;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    padding: 0.82rem 1.75rem; border-radius: var(--radius-pill);
+    border: none; transition: all 0.22s; margin-top: 0.5rem;
+    box-shadow: 0 4px 14px rgba(37,211,102,0.28);
+    text-decoration: none;
+  }
+
+  .wa-btn:hover { background: #1fb955; transform: translateY(-1px); }
+
+  .info-box {
+    background: var(--white); border-radius: 16px;
+    padding: 1.5rem; border: 1px solid var(--border);
+    box-shadow: var(--shadow); margin-top: 2rem;
+  }
+
+  .info-box-title {
+    font-size: 0.74rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--blue); margin-bottom: 1rem;
+  }
+
+  .info-row {
+    display: flex; gap: 8px;
+    font-size: 0.875rem; color: var(--muted);
+    padding: 0.38rem 0;
+  }
+
+  .info-row strong { color: var(--ink); font-weight: 600; }
+
+  /* ABOUT PAGE */
+  .about-header { padding: 7rem 6% 3rem; max-width: 1200px; margin: 0 auto; }
+
+  .about-split {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; margin-top: 4rem;
+  }
+
+  @media (max-width: 768px) { .about-split { grid-template-columns: 1fr; } }
+
+  .about-nums {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
+  }
+
+  .about-num-card {
+    background: var(--white); border-radius: 16px;
+    padding: 1.5rem; text-align: center; box-shadow: var(--shadow);
+  }
+
+  .about-num-n { font-size: 2rem; font-weight: 800; color: var(--blue); }
+  .about-num-l { font-size: 0.72rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+
+  .founders-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+
+  @media (max-width: 640px) { .founders-grid { grid-template-columns: 1fr; } }
+
+  .founder-card {
+    background: var(--white); border-radius: 20px;
+    padding: 2rem; box-shadow: var(--shadow);
+    border: 1.5px solid transparent; transition: all 0.28s;
+  }
+
+  .founder-card:hover { border-color: rgba(15,76,129,0.2); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+  .founder-av {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--blue); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 800; margin-bottom: 1rem;
+  }
+
+  .founder-name { font-weight: 700; font-size: 1.05rem; }
+  .founder-role { font-size: 0.74rem; color: var(--blue); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 0.75rem; }
+  .founder-bio { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
+  .founder-ph { font-size: 0.82rem; color: var(--muted); margin-top: 0.75rem; }
+  .founder-ph a { color: var(--blue); text-decoration: none; font-weight: 500; }
+
+  /* CAMP */
+  .camp-header { padding: 7rem 6% 3rem; max-width: 1200px; margin: 0 auto; }
+
+  .camp-feats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem; margin-top: 2.5rem;
+  }
+
+  .camp-feat {
+    background: var(--white); border-radius: 18px; padding: 1.75rem;
+    text-align: center; box-shadow: var(--shadow);
+    border: 1.5px solid transparent; transition: all 0.25s;
+  }
+
+  .camp-feat:hover { border-color: rgba(15,76,129,0.18); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .camp-feat-icon { font-size: 2.4rem; margin-bottom: 0.75rem; }
+  .camp-feat-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .camp-feat-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+
+  .camp-weeks {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-top: 2.5rem;
+  }
+
+  @media (max-width: 640px) { .camp-weeks { grid-template-columns: 1fr; } }
+
+  .camp-week-card {
+    background: var(--white); border-radius: 20px;
+    padding: 2rem; box-shadow: var(--shadow);
+  }
+
+  .cw-pill {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--blue); background: var(--blue-lt);
+    padding: 0.25rem 0.8rem; border-radius: var(--radius-pill);
+    margin-bottom: 1rem;
+  }
+
+  .camp-week-card h3 { font-weight: 700; font-size: 1.05rem; margin-bottom: 1rem; }
+
+  .camp-week-card ul { list-style: none; }
+
+  .camp-week-card li {
+    font-size: 0.875rem; color: var(--muted);
+    padding: 0.38rem 0; border-bottom: 1px solid var(--bg);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  .camp-week-card li::before { content: "✦"; color: var(--blue); font-size: 0.6rem; margin-top: 5px; flex-shrink: 0; }
+
+  /* FOOTER */
+  .footer { background: #111827; padding: 4rem 6% 2.5rem; }
+
+  .footer-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 3rem; margin-bottom: 3rem;
+  }
+
+  .footer-logo { font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 0.75rem; }
+  .footer-logo span { color: #5aa3e0; }
+  .footer-tag { font-size: 0.82rem; color: rgba(255,255,255,0.42); line-height: 1.7; }
+  .footer-email { font-size: 0.82rem; color: #5aa3e0; margin-top: 0.75rem; text-decoration: none; display: block; }
+
+  .footer-h {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: rgba(255,255,255,0.35); margin-bottom: 1.1rem;
+  }
+
+  .footer-link {
+    display: block; font-size: 0.875rem;
+    color: rgba(255,255,255,0.52);
+    background: none; border: none; text-align: left;
+    padding: 0.3rem 0; transition: color 0.2s;
+  }
+
+  .footer-link:hover { color: #5aa3e0; }
+
+  .footer-contact { font-size: 0.875rem; color: rgba(255,255,255,0.48); line-height: 1.65; margin-bottom: 0.5rem; }
+  .footer-contact a { color: #5aa3e0; text-decoration: none; }
+
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 1.5rem;
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 1rem;
+  }
+
+  .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.28); }
+
+  /* UTILITIES */
+  .bg-white { background: var(--white); }
+  .bg-bg { background: var(--bg); }
+  .bg-blue { background: var(--blue); }
+  .border-top { border-top: 1px solid var(--border); }
+  .border-bottom { border-bottom: 1px solid var(--border); }
+  .text-center { text-align: center; }
+  .mt-1 { margin-top: 1rem; }
+  .mt-2 { margin-top: 2rem; }
+  .mt-3 { margin-top: 3rem; }
+  .mb-2 { margin-bottom: 2rem; }
+  .flex-center { display: flex; justify-content: center; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fu { animation: fadeUp 0.55s ease both; }
+  .d1 { animation-delay: 0.08s; }
+  .d2 { animation-delay: 0.16s; }
+  .d3 { animation-delay: 0.24s; }
+  .d4 { animation-delay: 0.32s; }
+  .d5 { animation-delay: 0.42s; }
+`;
+
+/* ─── SHARED COMPONENTS ─────────────────────────────────────── */
+
+function Pill({ children, white }) {
+  return (
+    <div className={"label-pill" + (white ? " label-pill-white" : "")}>
+      <span style={{ width: 7, height: 7, background: white ? "rgba(255,255,255,0.6)" : "var(--blue)", borderRadius: "50%", display: "inline-block" }} />
+      {children}
+    </div>
+  );
+}
+
+/* ─── NAVBAR ─────────────────────────────────────────────────── */
+function Navbar({ page, setPage }) {
+  const [open, setOpen] = useState(false);
+  const links = ["Home", "Courses", "Camp", "About", "Contact"];
+
+  return (
+    <nav className="c-nav">
+      <button className="c-nav-logo" onClick={() => setPage("Home")}>
+  <img src="/logo.png" alt="Code1o1 Logo" className="nav-logo-img" />
+</button>
+
+      <div className="c-nav-links">
+        {links.map(l => (
+          <button key={l} onClick={() => setPage(l)} className={"c-nav-link" + (page === l ? " active" : "")}>
+            {l}
+          </button>
+        ))}
+        <button className="c-nav-cta" onClick={() => setPage("Contact")}>Book a Demo</button>
+      </div>
+
+      <button className="c-hamburger" onClick={() => setOpen(!open)}>
+        <span /><span /><span />
+      </button>
+
+      <div className={"c-mob-menu" + (open ? " open" : "")}>
+        {links.map(l => (
+          <button key={l} className="c-mob-link" onClick={() => { setPage(l); setOpen(false); }}>{l}</button>
+        ))}
+        <button className="btn-blue" style={{ marginTop: "1rem", width: "100%", textAlign: "center" }} onClick={() => { setPage("Contact"); setOpen(false); }}>
+          Book Your Demo Now
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────────── */
+function Footer({ setPage }) {
+  return (
+    <footer className="footer">
+      <div className="footer-grid">
+        <div>
+        <img src="/logo.png" alt="Code1o1 Logo" style={{ height: "36px" }} />
+          <div className="footer-tag">Mumbai's youth-led coding academy for students aged 10–18. Real code. Real projects. Real skills.</div>
+          <a href="mailto:contact@code1o1.com" className="footer-email">contact@code1o1.com</a>
+        </div>
+        <div>
+          <div className="footer-h">Pages</div>
+          {["Home", "Courses", "Camp", "About", "Contact"].map(p => (
+            <button key={p} className="footer-link" onClick={() => setPage(p)}>{p}</button>
+          ))}
+        </div>
+        <div>
+          <div className="footer-h">Courses</div>
+          {["Foundations", "Python Essentials", "Advanced Python", "Web Development", "AI and ML", "OOP", "Python for Finance", "Coding Camp"].map(c => (
+            <button key={c} className="footer-link" onClick={() => setPage("Courses")}>{c}</button>
+          ))}
+        </div>
+        <div>
+          <div className="footer-h">Contact</div>
+          <div className="footer-contact">
+            <strong style={{ color: "rgba(255,255,255,0.65)" }}>Aditya Vaishnav</strong><br />
+            <a href="tel:+919920799534">+91 99207 99534</a>
+          </div>
+          <div className="footer-contact">
+            <strong style={{ color: "rgba(255,255,255,0.65)" }}>Shubham Tanna</strong><br />
+            <a href="tel:+919987415701">+91 99874 15701</a>
+          </div>
+          <div className="footer-contact" style={{ marginTop: "0.75rem" }}>
+            B-52 Veera Desai Industrial Estate,<br />Andheri West, Mumbai
+          </div>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <div className="footer-copy">© 2025 Code1o1. All rights reserved.</div>
+        <div className="footer-copy">code the future; one line at a time</div>
+      </div>
+    </footer>
+  );
+}
+
+/* ─── CTA BANNER ─────────────────────────────────────────────── */
+function CtaBanner({ title, sub, setPage }) {
+  return (
+    <div className="cta-section">
+      <div className="cta-blob cta-blob-1" />
+      <div className="cta-blob cta-blob-2" />
+      <div className="cta-inner">
+        <div className="cta-h2">{title}</div>
+        <div className="cta-sub">{sub}</div>
+        <button className="btn-white" onClick={() => setPage("Contact")}>Book Your Demo Now</button>
+        <div className="cta-note">contact@code1o1.com · +91 99207 99534</div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── HOME PAGE ──────────────────────────────────────────────── */
+function HomePage({ setPage }) {
+  return (
+    <>
+      {/* HERO */}
+      <div className="hero-wrap">
+        <div className="hero-blob hero-blob-1" />
+        <div className="hero-blob hero-blob-2" />
+        <div className="hero-inner">
+          {/* Left */}
+          <div>
+            <div className="fu d1">
+              <Pill>Mumbai's Youth-Led Coding Academy · Ages 10–18</Pill>
+            </div>
+            <h1 className="h1 hero-h1 fu d2">
+              Your kid will build<br /><em>real things.</em>
+            </h1>
+            <p className="hero-sub fu d3">
+              Not drag-and-drop. Not templates. Actual code, actual projects, actual skills — taught by mentors who still remember being students.
+            </p>
+            <div className="hero-actions fu d4">
+              <button className="btn-blue" onClick={() => setPage("Contact")}>Book Your Demo Now</button>
+              <button className="btn-outline" onClick={() => setPage("Courses")}>See all courses</button>
+            </div>
+            <div className="hero-stats fu d5">
+              {[["8+", "Courses"], ["≤ 6", "Per batch"], ["100%", "Project-based"], ["Free", "Demo session"]].map(([n, l]) => (
+                <div key={l}>
+                  <div className="stat-n">{n}</div>
+                  <div className="stat-l">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right card */}
+          <div className="hero-card-col fu d3">
+            <div className="hero-card">
+              <div className="hero-card-badge">🔥 6 spots left</div>
+              <div className="hero-card-head">
+                <div className="hero-card-av">👦</div>
+                <div>
+                  <div className="hero-card-name">Rohan, Grade 9</div>
+                  <div className="hero-card-sub">Enrolled this semester</div>
+                </div>
+              </div>
+              {[{ icon: "🤖", name: "AI and ML", tag: "Intermediate" }, { icon: "🌐", name: "Web Dev", tag: "Beginner" }, { icon: "🐍", name: "Python Essentials", tag: "Beginner" }].map(c => (
+                <div className="hero-card-row" key={c.name}>
+                  <div className="hero-card-row-icon">{c.icon}</div>
+                  <div>
+                    <div className="hero-card-row-name">{c.name}</div>
+                    <div className="hero-card-tag">{c.tag}</div>
+                  </div>
+                </div>
+              ))}
+              <div className="hero-card-quote">
+                "He built his first game in week 3. We couldn't believe it."
+                <div style={{ color: "var(--muted)", fontWeight: 400, fontSize: "0.76rem", marginTop: "4px" }}>— Priya, Parent</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* PROOF STRIP */}
+      <div className="proof-strip">
+        <div className="proof-inner">
+          {[
+ ["Real Coding", "From Day 1"],
+ ["Live Classes", "No recordings"],
+ ["Small Batches", "Max 6 students"],
+ ["Project Showcase", "Every course ends with one"],
+ ["Offline + Online", "Flexible learning"]
+].map(([n, l]) => (
+            <div className="proof-item" key={l}>
+              <div className="proof-n">{n}</div>
+              <div className="proof-l">{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* WHAT STUDENTS BUILD */}
+      <div className="bg-white">
+        <div className="section">
+          <Pill>What students actually build</Pill>
+          <h2 className="h2">Real projects. <em>Real code.</em></h2>
+          <p className="sub-text">Every course ends with a showcase project your student can show the world — not just their parents.</p>
+          <div className="builds-grid">
+            {[
+              { e: "🎮", t: "Arcade Games", d: "Obstacle dodgers, number guessers, text adventures — with scoring, sound, and custom menus." },
+              { e: "🌐", t: "Live Websites", d: "Multi-page responsive sites with HTML, CSS, JavaScript and Bootstrap. Portfolio-ready." },
+              { e: "🤖", t: "AI and ML Models", d: "Predictive models, classifiers, clustering — trained on real data and presented at a showcase." },
+              { e: "🐍", t: "Python Apps", d: "Scripts, data tools, task managers, story bots — programs that actually run and do things." },
+              { e: "📊", t: "Financial Dashboards", d: "Stock analysis tools, strategy backtests, and market data visualizations using live APIs." },
+              { e: "⚙️", t: "Software Systems", d: "OOP-designed apps in C++ — library managers, vehicle simulations, character-based games." },
+            ].map(p => (
+              <div className="build-card" key={p.t}>
+                <div className="build-emoji">{p.e}</div>
+                <div className="build-title">{p.t}</div>
+                <div className="build-desc">{p.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* COURSES */}
+      <div className="bg-bg">
+        <div className="section">
+          <Pill>Learning paths</Pill>
+          <h2 className="h2">Find the right <em>course.</em></h2>
+          <p className="sub-text">A clear roadmap from your first line of code to AI, finance, and beyond.</p>
+          <div className="courses-grid">
+            {COURSES.slice(0, 6).map(c => (
+              <div className="course-card" key={c.id}>
+                <span className={"course-level lv-" + c.level}>{c.levelLabel}</span>
+                <div className="course-icon">{c.icon}</div>
+                <div className="course-name">{c.name}</div>
+                <div className="course-desc">{c.desc}</div>
+                <div className="course-meta">
+                  <div className="meta-item"><strong>{c.duration}</strong><span>Duration</span></div>
+                  <div className="meta-item"><strong>{c.fee}</strong><span>Fee</span></div>
+                  <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
+                </div>
+                <button className="btn-course" onClick={() => setPage("Contact")}>Book Demo</button>
+              </div>
+            ))}
+          </div>
+          <div className="flex-center mt-3">
+            <button className="btn-outline" onClick={() => setPage("Courses")}>View all 8 courses →</button>
+          </div>
+        </div>
+      </div>
+
+      {/* WHY */}
+      <div className="bg-blue">
+        <div className="section">
+          <Pill white>Why Code1o1</Pill>
+          <h2 className="h2" style={{ color: "white" }}>Not just another coding class.</h2>
+          <div className="why-grid">
+            {[
+              { i: "👾", t: "Youth-led mentors", d: "Your mentors are students themselves — relatable, energetic, and genuinely current. No corporate instructor energy." },
+              { i: "🛠️", t: "Real code only", d: "We don't use drag-and-drop toys. Students write actual typed code from the very first session." },
+              { i: "🎯", t: "Every lesson is a project", d: "Concepts are applied immediately. Every class, every week, something gets built." },
+              { i: "👥", t: "Tiny batch sizes", d: "Max 6 students per batch. Real attention, real feedback, real learning." },
+              { i: "🗺️", t: "A structured roadmap", d: "From Foundations to Python to Web Dev to AI/ML — a clear path that grows with your student." },
+              { i: "🏠", t: "We come to you", d: "Offline classes right in your society or locality. Get 4 students together and we set up." },
+            ].map(w => (
+              <div className="why-card" key={w.t}>
+                <div className="why-icon">{w.i}</div>
+                <div className="why-title">{w.t}</div>
+                <div className="why-desc">{w.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* HOW IT WORKS */}
+      <div className="bg-white">
+        <div className="section">
+          <Pill>How it works</Pill>
+          <h2 className="h2">Three steps to <em>getting started.</em></h2>
+          <div className="steps-grid">
+            {[
+              { n: 1, t: "Book a free demo", d: "Fill out the form and we'll schedule a no-obligation demo session — your student tries before they commit." },
+              { n: 2, t: "Attend a session", d: "Experience a live class. See the teaching style, meet the mentor, decide if it clicks — zero pressure." },
+              { n: 3, t: "Join your batch", d: "Pick your course, confirm your schedule, and we sort the rest. Offline near you or live online." },
+            ].map((s, i) => (
+              <div className="step-card" key={s.n}>
+                <div className="step-badge">{s.n}</div>
+                <div className="step-title">{s.t}</div>
+                <div className="step-desc">{s.d}</div>
+                {i < 2 && <div className="step-arrow">›</div>}
+              </div>
+            ))}
+          </div>
+          <div className="flex-center mt-3">
+            <button className="btn-blue" style={{ fontSize: "1rem", padding: "0.95rem 2.5rem" }} onClick={() => setPage("Contact")}>
+              Book Your Demo Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* TESTIMONIALS */}
+      <div className="bg-bg">
+        <div className="section">
+          <Pill>What people say</Pill>
+          <h2 className="h2">Results that <em>speak.</em></h2>
+          <div className="testi-grid">
+            {[
+              { av: "👩", q: "My son was playing games all day. Six weeks into the Python course, he built his own game. The mentors are young and relatable — he actually looks forward to class.", nm: "Priya Mehta", rl: "Parent · Grade 8 student" },
+              { av: "👦", q: "I joined Web Dev not knowing HTML. Now I have a live portfolio website. The projects are real and the mentors actually explain things in a way that makes sense.", nm: "Aryan Shah", rl: "Student · Age 16" },
+              { av: "👨", q: "The small batch size is what makes the difference. My daughter gets attention every class. She finished the AI course with a complete ML project — I couldn't believe it.", nm: "Rohan Kapoor", rl: "Parent · Grade 10 student" },
+            ].map(t => (
+              <div className="testi-card" key={t.nm}>
+                <div className="testi-av">{t.av}</div>
+                <div className="testi-stars">★★★★★</div>
+                <div className="testi-quote">{t.q}</div>
+                <div className="testi-name">{t.nm}</div>
+                <div className="testi-role">{t.rl}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <CtaBanner title="Code the future. One line at a time." sub="Book a free, no-obligation demo. Your student writes their first real line of code — on us." setPage={setPage} />
+    </>
+  );
+}
+
+/* ─── COURSES PAGE ───────────────────────────────────────────── */
+function CoursesPage({ setPage }) {
+  return (
+    <>
+      <div className="bg-white border-bottom" style={{ paddingTop: "68px" }}>
+        <div className="section" style={{ paddingTop: "4rem", paddingBottom: "3rem" }}>
+          <Pill>All courses</Pill>
+          <h1 className="h2" style={{ fontSize: "clamp(2rem,4vw,3rem)" }}>Pick your <em>path.</em></h1>
+          <p className="sub-text">Every course is project-based, small-batch, and taught by mentors who actually code. Online or right in your society.</p>
+        </div>
+      </div>
+      <div className="bg-bg">
+        <div className="section">
+          <div className="courses-grid">
+            {COURSES.map(c => (
+              <div className="course-card" key={c.id}>
+                <span className={"course-level lv-" + c.level}>{c.levelLabel}</span>
+                <div className="course-icon">{c.icon}</div>
+                <div className="course-name">{c.name}</div>
+                <div className="course-desc">{c.desc}</div>
+                <div className="course-meta">
+                  <div className="meta-item"><strong>{c.duration}</strong><span>Duration</span></div>
+                  <div className="meta-item"><strong>{c.fee}</strong><span>Fee</span></div>
+                  <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
+                </div>
+                <div className="course-outcome">🎯 {c.outcome}</div>
+                <button className="btn-course" onClick={() => setPage("Contact")}>Book Your Demo Now</button>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: "2.5rem", background: "var(--white)", borderRadius: "20px", padding: "2.5rem", boxShadow: "var(--shadow)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1.5rem" }}>
+            <div>
+              <Pill>Also available</Pill>
+              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "0.5rem" }}>Personalised School CS Tuitions</h3>
+              <p style={{ color: "var(--muted)", fontSize: "0.9rem", maxWidth: "480px", lineHeight: 1.7 }}>
+                Boards: IGCSE, IB (MYP and DP), A-Levels, CBSE, ICSE. Customized to your school's syllabus and student's pace. Starting at ₹16,000.
+              </p>
+            </div>
+            <button className="btn-blue" onClick={() => setPage("Contact")}>Get in Touch</button>
+          </div>
+        </div>
+      </div>
+      <CtaBanner title="Not sure which course?" sub="Book a free demo and we'll help you find the perfect fit for your student's level and goals." setPage={setPage} />
+    </>
+  );
+}
+
+/* ─── CAMP PAGE ──────────────────────────────────────────────── */
+function CampPage({ setPage }) {
+  return (
+    <>
+      <div className="bg-white" style={{ paddingTop: "68px" }}>
+        <div className="camp-header">
+          <Pill>Coding Camp</Pill>
+          <h1 className="h1" style={{ maxWidth: "700px", marginBottom: "1.25rem" }}>
+            One month.<br />Zero experience.<br /><em>Infinite possibilities.</em>
+          </h1>
+          <p className="sub-text" style={{ maxWidth: "540px", marginBottom: "2rem" }}>
+            A 4-week intensive bootcamp for complete beginners. From Scratch games to Python programs — students leave with real projects, real code, and real confidence.
+          </p>
+          <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
+            <button className="btn-blue" onClick={() => setPage("Contact")}>Book Your Demo Now</button>
+            {["1 Month", "Beginner Friendly", "Final Showcase", "Ages 10–18"].map(b => (
+              <span key={b} style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--blue)", background: "var(--blue-lt)", padding: "0.35rem 0.9rem", borderRadius: "999px", border: "1px solid rgba(15,76,129,0.15)" }}>{b}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-bg border-top">
+          <div className="section">
+            <Pill>What is covered</Pill>
+            <h2 className="h2">Four weeks, <em>four skills.</em></h2>
+            <div className="camp-feats">
+              {[
+                { e: "🎮", t: "Scratch Games", d: "Animations, interactive stories, and a full Obstacle Dodger arcade game with scoring, sound, and screens." },
+                { e: "🌐", t: "Your First Website", d: "Write real HTML and CSS. Build a personal page you can actually put online and share." },
+                { e: "🐍", t: "Python Basics", d: "Transition from Scratch to real typed code. Quiz Master, Story Bot, and a mini game collection." },
+                { e: "🤖", t: "AI Introduction", d: "Get a taste of what AI actually is and build your first simple AI-powered program." },
+              ].map(f => (
+                <div className="camp-feat" key={f.t}>
+                  <div className="camp-feat-icon">{f.e}</div>
+                  <div className="camp-feat-title">{f.t}</div>
+                  <div className="camp-feat-desc">{f.d}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white border-top">
+          <div className="section">
+            <Pill>The journey</Pill>
+            <h2 className="h2">Week by <em>week.</em></h2>
+            <div className="camp-weeks">
+              {[
+                { wks: "Weeks 1–2", t: "The Scratch Logic Bootcamp", items: ["Core programming logic through Scratch", "Build animations and interactive stories", "Create an Obstacle Dodger arcade game", "Add scoring, sound effects and game screens"] },
+                { wks: "Weeks 3–4", t: "The Python Text Adventure", items: ["Transition from Scratch to real Python", "Learn to write typed code with confidence", "Build Quiz Master and Mad Libs Story Bot", "Capstone: Mini Game Collection with custom menu"] },
+              ].map(w => (
+                <div className="camp-week-card" key={w.wks}>
+                  <div className="cw-pill">{w.wks}</div>
+                  <h3>{w.t}</h3>
+                  <ul>{w.items.map(i => <li key={i}>{i}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <CtaBanner title="Your student's journey starts here." sub="Book a free demo and let your child write their very first lines of code — with us." setPage={setPage} />
+    </>
+  );
+}
+
+/* ─── ABOUT PAGE ─────────────────────────────────────────────── */
+function AboutPage({ setPage }) {
+  return (
+    <>
+      <div className="bg-white" style={{ paddingTop: "68px" }}>
+        <div className="about-header">
+          <Pill>About Code1o1</Pill>
+          <h1 className="h1" style={{ maxWidth: "680px", marginBottom: "1.25rem" }}>
+            We don't just teach coding.<br /><em>We teach thinking.</em>
+          </h1>
+          <p className="sub-text" style={{ maxWidth: "560px" }}>
+            Code1o1 is a youth-led coding academy based in Mumbai, India. We believe the best way to learn to code is from someone who just did it themselves — relatable, current, and genuinely excited about tech.
+          </p>
+        </div>
+
+        <div className="bg-bg border-top">
+          <div className="section">
+            <div className="about-split">
+              <div>
+                <Pill>Our mission</Pill>
+                <h2 className="h2">Real skills. <em>Early start.</em></h2>
+                <p style={{ color: "var(--muted)", lineHeight: 1.8, marginBottom: "1.25rem", fontSize: "0.95rem" }}>
+                  Most coding classes for kids either teach drag-and-drop tools that aren't really coding, or dump theory on students who lose interest fast. We do neither.
+                </p>
+                <p style={{ color: "var(--muted)", lineHeight: 1.8, marginBottom: "1.25rem", fontSize: "0.95rem" }}>
+                  At Code1o1, students write real typed code from day one. They build real projects. They debug, they fail, they figure it out — and they walk away with skills that actually transfer.
+                </p>
+                <p style={{ color: "var(--muted)", lineHeight: 1.8, fontSize: "0.95rem" }}>
+                  Our philosophy: <strong style={{ color: "var(--ink)" }}>teach thinking, not memorization.</strong> Syntax can be Googled. Problem-solving cannot.
+                </p>
+              </div>
+              <div className="about-nums">
+                {[["10–18", "Age range"], ["≤ 6", "Per batch"], ["8+", "Courses"], ["Mumbai", "Home base"]].map(([n, l]) => (
+                  <div className="about-num-card" key={l}>
+                    <div className="about-num-n">{n}</div>
+                    <div className="about-num-l">{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white border-top">
+          <div className="section">
+            <Pill>The founders</Pill>
+            <h2 className="h2">Meet the people <em>behind it.</em></h2>
+            <p className="sub-text">
+              Code1o1 was founded by two young coders who wanted to give younger students the mentorship they wished they had.
+            </p>
+            <div className="founders-grid">
+              {[
+                { init: "AV", name: "Aditya Vaishnav", role: "Co-Founder", bio: "A passionate educator who makes learning clear, practical, and inspiring. Aditya helps students build both technical knowledge and genuine confidence in their abilities.", ph: "+91 99207 99534", tel: "+919920799534" },
+                { init: "ST", name: "Shubham Tanna", role: "Co-Founder", bio: "A Computer Science student and passionate mentor who makes coding fun and purposeful. Shubham helps students build real skills through hands-on projects and structured problem-solving.", ph: "+91 99874 15701", tel: "+919987415701" },
+              ].map(f => (
+                <div className="founder-card" key={f.name}>
+                  <div className="founder-av">{f.init}</div>
+                  <div className="founder-name">{f.name}</div>
+                  <div className="founder-role">{f.role}</div>
+                  <div className="founder-bio">{f.bio}</div>
+                  <div className="founder-ph">📞 <a href={"tel:" + f.tel}>{f.ph}</a></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <CtaBanner title="Ready to get started?" sub="Book a free demo and meet the mentors. No obligation, no pressure — just good coding." setPage={setPage} />
+    </>
+  );
+}
+
+/* ─── CONTACT PAGE ───────────────────────────────────────────── */
+function ContactPage() {
+  const [form, setForm] = useState({ name: "", phone: "", grade: "", course: "", mode: "" });
+  const [sent, setSent] = useState(false);
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  }
+
+  function handleSubmit() {
+    if (form.name && form.phone) setSent(true);
+  }
+
+  return (
+    <div className="contact-page">
+      <div className="contact-grid">
+        {/* FORM */}
+        <div className="form-box">
+          <Pill>Book a demo</Pill>
+          <h2 style={{ fontFamily: "'Poppins', sans-serif", fontSize: "clamp(1.8rem,3vw,2.3rem)", fontWeight: 800, letterSpacing: "-0.02em", marginBottom: "0.5rem", lineHeight: 1.2, color: "var(--ink)" }}>
+            Let's get <span style={{ color: "var(--blue)" }}>started.</span>
+          </h2>
+          <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "2rem", lineHeight: 1.7 }}>
+            We will reach out within 24 hours to book your free, no-obligation demo session.
+          </p>
+
+          {sent ? (
+            <div className="success-box">
+              <div className="success-emoji">🚀</div>
+              <div className="success-title">You are on the list!</div>
+              <div className="success-sub">
+                We will reach out to <strong style={{ color: "var(--blue)" }}>{form.name}</strong> at{" "}
+                <strong style={{ color: "var(--blue)" }}>{form.phone}</strong> within 24 hours to book your free demo session.
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="form-group">
+                <label className="form-label">Name *</label>
+                <input className="form-input" name="name" placeholder="e.g. Priya Sharma" value={form.name} onChange={handleChange} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">WhatsApp Number *</label>
+                <input className="form-input" name="phone" placeholder="+91 98765 43210" value={form.phone} onChange={handleChange} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Student Grade</label>
+                <select className="form-select" name="grade" value={form.grade} onChange={handleChange}>
+                  <option value="">Select grade</option>
+                  {["Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12", "College"].map(g => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Course of Interest</label>
+                <select className="form-select" name="course" value={form.course} onChange={handleChange}>
+                  <option value="">Select a course</option>
+                  {COURSES.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                  <option value="not-sure">Not sure yet</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Preferred Mode</label>
+                <select className="form-select" name="mode" value={form.mode} onChange={handleChange}>
+                  <option value="">Select mode</option>
+                  <option value="offline">Offline (Society / Locality)</option>
+                  <option value="online">Online (Live Interactive)</option>
+                  <option value="either">Either works</option>
+                </select>
+              </div>
+              <button className="btn-blue" style={{ width: "100%", fontSize: "1rem", padding: "0.95rem", borderRadius: "999px" }} onClick={handleSubmit}>
+                Book Your Demo Now
+              </button>
+              <p style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: "0.75rem", textAlign: "center" }}>
+                Free and no-obligation. We will get back within 24 hours.
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* ASIDE */}
+        <div className="contact-aside">
+          <h2>Get in touch <span style={{ color: "var(--blue)" }}>directly.</span></h2>
+          <p>Prefer to call or WhatsApp? Reach our founders directly — no automated systems, no waiting.</p>
+
+          {[
+            { icon: "👤", label: "Aditya Vaishnav", val: "+91 99207 99534", href: "tel:+919920799534" },
+            { icon: "👤", label: "Shubham Tanna", val: "+91 99874 15701", href: "tel:+919987415701" },
+            { icon: "✉️", label: "Email", val: "contact@code1o1.com", href: "mailto:contact@code1o1.com" },
+            { icon: "📍", label: "Address", val: "B-52, Veera Desai Industrial Estate, Andheri West, Mumbai", href: null },
+          ].map(d => (
+            <div className="c-detail" key={d.label}>
+              <div className="c-detail-icon">{d.icon}</div>
+              <div>
+                <span className="c-detail-label">{d.label}</span>
+                <div className="c-detail-val">
+                  {d.href ? <a href={d.href}>{d.val}</a> : <span style={{ color: "var(--muted)" }}>{d.val}</span>}
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <a className="wa-btn" href="https://wa.me/919920799534" target="_blank" rel="noreferrer">
+            <span style={{ fontSize: "1.2rem" }}>💬</span> WhatsApp Us Now
+          </a>
+
+          <div className="info-box">
+            <div className="info-box-title">Classes available</div>
+            {[
+              ["🏠", "Offline", "In your society or locality (min. 4 students)"],
+              ["💻", "Online", "Live interactive sessions from home"],
+              ["🗓️", "Flexible", "Weekend and weekday batches available"],
+            ].map(([e, t, d]) => (
+              <div className="info-row" key={t}>
+                <span>{e}</span>
+                <span><strong>{t}</strong> — {d}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── APP ROOT ───────────────────────────────────────────────── */
+export default function App() {
+  const [page, setPage] = useState("Home");
+
+  useEffect(() => {
+    const styleId = "c101-styles";
+    if (!document.getElementById(styleId)) {
+      const el = document.createElement("style");
+      el.id = styleId;
+      el.textContent = css;
+      document.head.appendChild(el);
+    }
+    return () => {
+      const el = document.getElementById(styleId);
+      if (el) el.remove();
+    };
+  }, []);
+
+  function navigate(p) {
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  return (
+    <div>
+      <Navbar page={page} setPage={navigate} />
+      {page === "Home"    && <HomePage    setPage={navigate} />}
+      {page === "Courses" && <CoursesPage setPage={navigate} />}
+      {page === "Camp"    && <CampPage    setPage={navigate} />}
+      {page === "About"   && <AboutPage   setPage={navigate} />}
+      {page === "Contact" && <ContactPage />}
+      <Footer setPage={navigate} />
+    </div>
+  );
+}
