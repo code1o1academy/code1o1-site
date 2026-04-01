@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/react"
 const COURSES = [
   { id:"foundations", icon:"🧱", level:"beginner", levelLabel:"Beginner",
     name:"Foundations of Coding",
