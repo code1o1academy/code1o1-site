@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-
+import { Analytics } from "@vercel/analytics/next"
 const COURSES = [
   { id:"foundations", icon:"🧱", level:"beginner", levelLabel:"Beginner",
     name:"Foundations of Coding",
@@ -1577,6 +1577,7 @@ export default function App() {
       {page === "About"   && <AboutPage   setPage={navigate} />}
       {page === "Contact" && <ContactPage />}
       <Footer setPage={navigate} />
+      <Analytics />
     </div>
   );
 }
