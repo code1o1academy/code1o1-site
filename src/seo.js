@@ -1,0 +1,183 @@
+// Page addresses, <head> tags and machine-readable files for search engines and AI assistants.
+// Every title and description below reuses wording that already appears on the page it describes.
+
+export const SITE_URL = "https://www.code1o1.com";
+
+export const PAGE_PATHS = { Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact" };
+
+export function pageFromPath(pathname) {
+  const clean = (pathname || "/").replace(/\/+$/, "") || "/";
+  return Object.keys(PAGE_PATHS).find(k => PAGE_PATHS[k] === clean) || "Home";
+}
+
+export const PAGE_META = {
+  Home: {
+    title: "Code1o1 | Mumbai's Youth-Led Coding Academy · Ages 10–18",
+    description: "Not drag-and-drop. Not templates. Actual code, actual projects, actual skills — taught by mentors who still remember being students.",
+  },
+  Courses: {
+    title: "All courses — Pick your path | Code1o1",
+    description: "Every course is project-based, small-batch, and taught by mentors who actually code. Online or right in your society.",
+  },
+  Camp: {
+    title: "Coding Camp — One month. Zero experience. Infinite possibilities. | Code1o1",
+    description: "A 4-week intensive bootcamp for complete beginners. From Scratch games to Python programs — students leave with real projects, real code, and real confidence.",
+  },
+  About: {
+    title: "About Code1o1 — We don't just teach coding. We teach thinking.",
+    description: "Code1o1 is a youth-led coding academy based in Mumbai, India. We believe the best way to learn to code is from someone who just did it themselves — relatable, current, and genuinely excited about tech.",
+  },
+  Contact: {
+    title: "Book a demo | Code1o1",
+    description: "We will reach out within 24 hours to book your free, no-obligation demo session.",
+  },
+};
+
+const ORG_DESCRIPTION = "Mumbai's youth-led coding academy for students aged 10–18. Real code. Real projects. Real skills.";
+
+function pageUrl(page) {
+  const path = PAGE_PATHS[page] || "/";
+  return SITE_URL + (path === "/" ? "/" : path);
+}
+
+/* Browser: keep the tab title and meta tags in step with in-page navigation. */
+export function applyPageHead(page) {
+  if (typeof document === "undefined") return;
+  const meta = PAGE_META[page] || PAGE_META.Home;
+  document.title = meta.title;
+  const set = (selector, attr, value) => {
+    const el = document.head.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  set('meta[name="description"]', "content", meta.description);
+  set('link[rel="canonical"]', "href", pageUrl(page));
+  set('meta[property="og:title"]', "content", meta.title);
+  set('meta[property="og:description"]', "content", meta.description);
+  set('meta[property="og:url"]', "content", pageUrl(page));
+}
+
+/* Build time: everything below is used by scripts/prerender.mjs. */
+
+function esc(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function feeNumber(fee) {
+  const digits = String(fee).replace(/[^0-9]/g, "");
+  return digits ? Number(digits) : null;
+}
+
+function ageRange(age) {
+  const nums = String(age).match(/\d+/g) || [];
+  if (nums.length >= 2) return `${nums[0]}-${nums[1]}`;
+  if (nums.length === 1) return `${nums[0]}-`;
+  return null;
+}
+
+function organization() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "@id": SITE_URL + "/#organization",
+    name: "Code1o1",
+    url: SITE_URL + "/",
+    logo: SITE_URL + "/logo.png",
+    description: ORG_DESCRIPTION,
+    email: "contact@code1o1.com",
+    telephone: "+91 99207 99534",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "B-52, Veera Desai Industrial Estate",
+      addressLocality: "Andheri West, Mumbai",
+      addressCountry: "IN",
+    },
+  };
+}
+
+function courseList(courses) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: courses.map((c, i) => {
+      const course = {
+        "@type": "Course",
+        name: c.name,
+        description: c.desc,
+        provider: { "@id": SITE_URL + "/#organization" },
+        educationalLevel: c.levelLabel,
+      };
+      const age = ageRange(c.age);
+      if (age) course.typicalAgeRange = age;
+      const price = feeNumber(c.fee);
+      if (price) course.offers = { "@type": "Offer", price, priceCurrency: "INR", category: "Paid" };
+      return { "@type": "ListItem", position: i + 1, item: course };
+    }),
+  };
+}
+
+export function headTags(page, courses) {
+  const meta = PAGE_META[page] || PAGE_META.Home;
+  const url = pageUrl(page);
+  const blocks = [organization()];
+  if (page === "Courses" || page === "Home") blocks.push(courseList(courses));
+  const jsonLd = blocks
+    .map(b => `<script type="application/ld+json">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`)
+    .join("\n    ");
+  return [
+    `<title>${esc(meta.title)}</title>`,
+    `<meta name="description" content="${esc(meta.description)}" />`,
+    `<link rel="canonical" href="${esc(url)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="Code1o1" />`,
+    `<meta property="og:title" content="${esc(meta.title)}" />`,
+    `<meta property="og:description" content="${esc(meta.description)}" />`,
+    `<meta property="og:url" content="${esc(url)}" />`,
+    `<meta property="og:image" content="${SITE_URL}/logo.png" />`,
+    `<meta name="twitter:card" content="summary" />`,
+    jsonLd,
+  ].join("\n    ");
+}
+
+export function sitemapXml(isoDate) {
+  const urls = Object.keys(PAGE_PATHS)
+    .map(p => `  <url><loc>${pageUrl(p)}</loc><lastmod>${isoDate}</lastmod></url>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+export function robotsTxt() {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+}
+
+export function llmsTxt(courses) {
+  const courseLines = courses
+    .map(c => `- ${c.name} (${c.levelLabel}; ${c.duration}; fee ${c.fee}; ages ${c.age}): ${c.desc} Outcome: ${c.outcome}.`)
+    .join("\n");
+  const pageLines = Object.keys(PAGE_PATHS)
+    .map(p => `- [${p}](${pageUrl(p)}): ${PAGE_META[p].description}`)
+    .join("\n");
+  return `# Code1o1
+
+> ${ORG_DESCRIPTION}
+
+## Pages
+
+${pageLines}
+
+## Courses
+
+${courseLines}
+
+## Contact
+
+- Email: contact@code1o1.com
+- Aditya Vaishnav: +91 99207 99534
+- Shubham Tanna: +91 99874 15701
+- WhatsApp: https://wa.me/919920799534
+- Free demo session: ${pageUrl("Contact")}
+`;
+}

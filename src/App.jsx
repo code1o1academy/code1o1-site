@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
-const COURSES = [
+import { applyPageHead, PAGE_PATHS, pageFromPath } from "./seo.js";
+
+const WHATSAPP_NUMBER = "919920799534";
+// eslint-disable-next-line react-refresh/only-export-components -- shared with the prerender step
+export const COURSES = [
   { id:"foundations", icon:"🧱", level:"beginner", levelLabel:"Beginner",
     name:"Foundations of Coding",
     desc:"Start with Scratch to master logic visually, then move to real Python using our unique translation method. Perfect for complete beginners.",
@@ -44,7 +48,7 @@ const COURSES = [
     outcome:"Final showcase with games, a website, and Python programs" },
 ];
 
-const css = `
+export const css = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,6 +87,8 @@ const css = `
 
   img { max-width: 100%; display: block; }
   button { font-family: 'Poppins', sans-serif; cursor: pointer; }
+  a.c-nav-logo, a.c-nav-link, a.c-mob-link, a.footer-link { text-decoration: none; font-family: 'Poppins', sans-serif; cursor: pointer; line-height: normal; }
+  a.c-nav-link { display: inline-block; }
 
   /* NAV */
   .c-nav {
@@ -923,6 +929,24 @@ function Pill({ children, white }) {
   );
 }
 
+/* ─── PAGE LINK (real URL for crawlers, same in-page navigation for people) ─── */
+function PageLink({ to, setPage, className, onNavigate, children }) {
+  return (
+    <a
+      href={PAGE_PATHS[to]}
+      className={className}
+      onClick={e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        if (onNavigate) onNavigate();
+        setPage(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 /* ─── NAVBAR ─────────────────────────────────────────────────── */
 function Navbar({ page, setPage }) {
   const [open, setOpen] = useState(false);
@@ -930,15 +954,15 @@ function Navbar({ page, setPage }) {
 
   return (
     <nav className="c-nav">
-      <button className="c-nav-logo" onClick={() => setPage("Home")}>
+      <PageLink to="Home" setPage={setPage} className="c-nav-logo">
   <img src="/logo.png" alt="Code1o1 Logo" className="nav-logo-img" />
-</button>
+</PageLink>
 
       <div className="c-nav-links">
         {links.map(l => (
-          <button key={l} onClick={() => setPage(l)} className={"c-nav-link" + (page === l ? " active" : "")}>
+          <PageLink key={l} to={l} setPage={setPage} className={"c-nav-link" + (page === l ? " active" : "")}>
             {l}
-          </button>
+          </PageLink>
         ))}
         <button className="c-nav-cta" onClick={() => setPage("Contact")}>Book a Demo</button>
       </div>
@@ -949,7 +973,7 @@ function Navbar({ page, setPage }) {
 
       <div className={"c-mob-menu" + (open ? " open" : "")}>
         {links.map(l => (
-          <button key={l} className="c-mob-link" onClick={() => { setPage(l); setOpen(false); }}>{l}</button>
+          <PageLink key={l} to={l} setPage={setPage} className="c-mob-link" onNavigate={() => setOpen(false)}>{l}</PageLink>
         ))}
         <button className="btn-blue" style={{ marginTop: "1rem", width: "100%", textAlign: "center" }} onClick={() => { setPage("Contact"); setOpen(false); }}>
           Book Your Demo Now
@@ -972,13 +996,13 @@ function Footer({ setPage }) {
         <div>
           <div className="footer-h">Pages</div>
           {["Home", "Courses", "Camp", "About", "Contact"].map(p => (
-            <button key={p} className="footer-link" onClick={() => setPage(p)}>{p}</button>
+            <PageLink key={p} to={p} setPage={setPage} className="footer-link">{p}</PageLink>
           ))}
         </div>
         <div>
           <div className="footer-h">Courses</div>
           {["Foundations", "Python Essentials", "Advanced Python", "Web Development", "AI and ML", "OOP", "Python for Finance", "Coding Camp"].map(c => (
-            <button key={c} className="footer-link" onClick={() => setPage("Courses")}>{c}</button>
+            <PageLink key={c} to="Courses" setPage={setPage} className="footer-link">{c}</PageLink>
           ))}
         </div>
         <div>
@@ -1423,14 +1447,41 @@ function AboutPage({ setPage }) {
 function ContactPage() {
   const [form, setForm] = useState({ name: "", phone: "", grade: "", course: "", mode: "" });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit() {
-    if (form.name && form.phone) setSent(true);
+  async function handleSubmit() {
+    if (!form.name || !form.phone || sending) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, page: window.location.pathname }),
+      });
+      if (res.ok) {
+        setSent(true);
+        return;
+      }
+    } catch {
+      // network or server problem: fall through to WhatsApp so the request is not lost
+    }
+    // Fallback: open WhatsApp with the details filled in, so the parent can send them directly.
+    const lines = [
+      "Hi Code1o1, I'd like to book a free demo.",
+      `Name: ${form.name}`,
+      `WhatsApp: ${form.phone}`,
+      form.grade && `Grade: ${form.grade}`,
+      form.course && `Course: ${form.course}`,
+      form.mode && `Mode: ${form.mode}`,
+    ].filter(Boolean);
+    setSent(true);
+    setSending(false);
+    window.location.assign(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`);
   }
 
   return (
@@ -1547,8 +1598,8 @@ function ContactPage() {
 }
 
 /* ─── APP ROOT ───────────────────────────────────────────────── */
-export default function App() {
-  const [page, setPage] = useState("Home");
+export default function App({ initialPage = "Home" }) {
+  const [page, setPage] = useState(initialPage);
 
   useEffect(() => {
     const styleId = "c101-styles";
@@ -1564,8 +1615,21 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    function onPopState() {
+      const p = pageFromPath(window.location.pathname);
+      setPage(p);
+      applyPageHead(p);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   function navigate(p) {
     setPage(p);
+    const path = PAGE_PATHS[p] || "/";
+    if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    applyPageHead(p);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
