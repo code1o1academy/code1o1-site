@@ -49,8 +49,6 @@ export const COURSES = [
 ];
 
 export const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
-
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
@@ -110,6 +108,7 @@ export const css = `
   }
   .nav-logo-img {
     height: 34px;
+    width: auto;
     object-fit: contain;
   }
   .c-nav-logo-text {
@@ -955,7 +954,7 @@ function Navbar({ page, setPage }) {
   return (
     <nav className="c-nav">
       <PageLink to="Home" setPage={setPage} className="c-nav-logo">
-  <img src="/logo.png" alt="Code1o1 Logo" className="nav-logo-img" />
+  <img src="/logo-sm.png" alt="Code1o1 Logo" className="nav-logo-img" width="361" height="80" />
 </PageLink>
 
       <div className="c-nav-links">
@@ -967,7 +966,7 @@ function Navbar({ page, setPage }) {
         <button className="c-nav-cta" onClick={() => setPage("Contact")}>Book a Demo</button>
       </div>
 
-      <button className="c-hamburger" onClick={() => setOpen(!open)}>
+      <button className="c-hamburger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span /><span /><span />
       </button>
 
@@ -989,7 +988,7 @@ function Footer({ setPage }) {
     <footer className="footer">
       <div className="footer-grid">
         <div>
-        <img src="/logo.png" alt="Code1o1 Logo" style={{ height: "36px" }} />
+        <img src="/logo-sm.png" alt="Code1o1 Logo" width="361" height="80" style={{ height: "36px", width: "auto" }} />
           <div className="footer-tag">Mumbai's youth-led coding academy for students aged 10–18. Real code. Real projects. Real skills.</div>
           <a href="mailto:contact@code1o1.com" className="footer-email">contact@code1o1.com</a>
         </div>
@@ -1291,7 +1290,7 @@ function CoursesPage({ setPage }) {
           <div style={{ marginTop: "2.5rem", background: "var(--white)", borderRadius: "20px", padding: "2.5rem", boxShadow: "var(--shadow)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1.5rem" }}>
             <div>
               <Pill>Also available</Pill>
-              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "0.5rem" }}>Personalised School CS Tuitions</h3>
+              <h2 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "0.5rem" }}>Personalised School CS Tuitions</h2>
               <p style={{ color: "var(--muted)", fontSize: "0.9rem", maxWidth: "480px", lineHeight: 1.7 }}>
                 Boards: IGCSE, IB (MYP and DP), A-Levels, CBSE, ICSE. Customized to your school's syllabus and student's pace. Starting at ₹16,000.
               </p>
@@ -1509,16 +1508,16 @@ function ContactPage() {
           ) : (
             <>
               <div className="form-group">
-                <label className="form-label">Name *</label>
-                <input className="form-input" name="name" placeholder="e.g. Priya Sharma" value={form.name} onChange={handleChange} />
+                <label className="form-label" htmlFor="lead-name">Name *</label>
+                <input className="form-input" id="lead-name" name="name" placeholder="e.g. Priya Sharma" value={form.name} onChange={handleChange} />
               </div>
               <div className="form-group">
-                <label className="form-label">WhatsApp Number *</label>
-                <input className="form-input" name="phone" placeholder="+91 98765 43210" value={form.phone} onChange={handleChange} />
+                <label className="form-label" htmlFor="lead-phone">WhatsApp Number *</label>
+                <input className="form-input" id="lead-phone" name="phone" placeholder="+91 98765 43210" value={form.phone} onChange={handleChange} />
               </div>
               <div className="form-group">
-                <label className="form-label">Student Grade</label>
-                <select className="form-select" name="grade" value={form.grade} onChange={handleChange}>
+                <label className="form-label" htmlFor="lead-grade">Student Grade</label>
+                <select className="form-select" id="lead-grade" name="grade" value={form.grade} onChange={handleChange}>
                   <option value="">Select grade</option>
                   {["Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12", "College"].map(g => (
                     <option key={g} value={g}>{g}</option>
@@ -1526,16 +1525,16 @@ function ContactPage() {
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Course of Interest</label>
-                <select className="form-select" name="course" value={form.course} onChange={handleChange}>
+                <label className="form-label" htmlFor="lead-course">Course of Interest</label>
+                <select className="form-select" id="lead-course" name="course" value={form.course} onChange={handleChange}>
                   <option value="">Select a course</option>
                   {COURSES.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                   <option value="not-sure">Not sure yet</option>
                 </select>
               </div>
               <div className="form-group">
-                <label className="form-label">Preferred Mode</label>
-                <select className="form-select" name="mode" value={form.mode} onChange={handleChange}>
+                <label className="form-label" htmlFor="lead-mode">Preferred Mode</label>
+                <select className="form-select" id="lead-mode" name="mode" value={form.mode} onChange={handleChange}>
                   <option value="">Select mode</option>
                   <option value="offline">Offline (Society / Locality)</option>
                   <option value="online">Online (Live Interactive)</option>
