@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import { applyPageHead, PAGE_PATHS, pageFromPath } from "./seo.js";
+import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel } from "./seo.js";
 
 const WHATSAPP_NUMBER = "919920799534";
 const WHATSAPP_GREETING = "Hi Code1o1, I'd like to know more about your coding classes.";
+const FREE_SESSION_FORM = "https://tally.so/r/gb5zXP?utm_source=website&utm_medium=free-session-page";
 const CLASSES_PER_WEEK = 2; // every student has two live classes a week
 
 /* "28 live classes · about ₹700 each", worked out from a course's duration and fee */
@@ -101,6 +102,7 @@ export const css = `
   button { font-family: 'Poppins', sans-serif; cursor: pointer; }
   a.c-nav-logo, a.c-nav-link, a.c-mob-link, a.footer-link { text-decoration: none; font-family: 'Poppins', sans-serif; cursor: pointer; line-height: normal; }
   a.c-nav-link { display: inline-block; }
+  a.btn-blue, a.btn-white { text-decoration: none; font-family: 'Poppins', sans-serif; }
 
   /* NAV */
   .c-nav {
@@ -1042,8 +1044,8 @@ function Footer({ setPage }) {
         </div>
         <div>
           <div className="footer-h">Pages</div>
-          {["Home", "Courses", "Camp", "About", "Contact"].map(p => (
-            <PageLink key={p} to={p} setPage={setPage} className="footer-link">{p}</PageLink>
+          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession"].map(p => (
+            <PageLink key={p} to={p} setPage={setPage} className="footer-link">{pageLabel(p)}</PageLink>
           ))}
         </div>
         <div>
@@ -1088,6 +1090,98 @@ function CtaBanner({ title, sub, setPage }) {
         <div className="cta-note">contact@code1o1.com · +91 99207 99534</div>
       </div>
     </div>
+  );
+}
+
+/* ─── FREE WEEKEND SESSION PAGE ──────────────────────────────── */
+const FREE_SESSIONS = [
+  { day: "Saturday", time: "11:00 am IST", ages: "Ages 10–14", level: "beginner", icon: "🎮",
+    name: "First Game in 60",
+    desc: "Your child builds a simple arcade game in one hour, step by step with the mentor, and plays it at the end." },
+  { day: "Sunday", time: "5:00 pm IST", ages: "Ages 13–18", level: "intermediate", icon: "💬",
+    name: "Python in an Hour",
+    desc: "Your child writes real Python and builds a simple chatbot that answers back, in one hour." },
+];
+
+function FreeSessionPage() {
+  return (
+    <>
+      <div className="bg-white" style={{ paddingTop: "68px" }}>
+        <div className="camp-header">
+          <Pill>Free weekend session</Pill>
+          <h1 className="h1" style={{ maxWidth: "700px", marginBottom: "1.25rem" }}>
+            One free hour.<br />One real project.<br /><em>Built live.</em>
+          </h1>
+          <p className="sub-text" style={{ maxWidth: "560px", marginBottom: "2rem" }}>
+            Every weekend, a Code1o1 mentor runs a free one-hour coding session online. Your child builds a small working project from scratch, and you see how we teach before you spend anything.
+          </p>
+          <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
+            <a className="btn-blue" href={FREE_SESSION_FORM}>Register for free</a>
+            {["Free", "1 Hour", "Live Online", "Ages 10–18"].map(b => (
+              <span key={b} style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--blue)", background: "var(--blue-lt)", padding: "0.35rem 0.9rem", borderRadius: "999px", border: "1px solid rgba(15,76,129,0.15)" }}>{b}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-bg">
+        <div className="section">
+          <Pill>Pick a session</Pill>
+          <h2 className="h2">Two sessions, <em>every weekend.</em></h2>
+          <div className="courses-grid">
+            {FREE_SESSIONS.map(s => (
+              <div className="course-card" key={s.name}>
+                <span className={"course-level lv-" + s.level}>{s.ages}</span>
+                <div className="course-icon">{s.icon}</div>
+                <h3 className="course-name">{s.name}</h3>
+                <div className="course-desc">{s.desc}</div>
+                <div className="course-meta">
+                  <div className="meta-item"><strong>{s.day}</strong><span>Day</span></div>
+                  <div className="meta-item"><strong>{s.time}</strong><span>Time</span></div>
+                  <div className="meta-item"><strong>1 Hour</strong><span>Length</span></div>
+                </div>
+                <a className="btn-course" style={{ textDecoration: "none", display: "block" }} href={FREE_SESSION_FORM}>Register for {s.day}</a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white">
+        <div className="section">
+          <Pill>How it works</Pill>
+          <h2 className="h2">Three steps to <em>the session.</em></h2>
+          <div className="steps-grid">
+            {[
+              { n: 1, t: "Register", d: "Two minutes. Pick the session and the weekend that suits you." },
+              { n: 2, t: "We confirm on WhatsApp", d: "We confirm your date and send the joining link before the session." },
+              { n: 3, t: "Your child builds live", d: "One hour with a mentor. If you want to continue afterwards, we help you pick a course. No pressure." },
+            ].map((s, i) => (
+              <div className="step-card" key={s.n}>
+                <div className="step-badge">{s.n}</div>
+                <div className="step-title">{s.t}</div>
+                <div className="step-desc">{s.d}</div>
+                {i < 2 && <div className="step-arrow">›</div>}
+              </div>
+            ))}
+          </div>
+          <p className="sub-text" style={{ maxWidth: "none", marginTop: "2rem", fontSize: "0.95rem" }}>
+            <strong style={{ color: "var(--ink)" }}>What your child needs:</strong> a laptop or desktop with internet.
+          </p>
+        </div>
+      </div>
+
+      <div className="cta-section">
+        <div className="cta-blob cta-blob-1" />
+        <div className="cta-blob cta-blob-2" />
+        <div className="cta-inner">
+          <div className="cta-h2">Book a free seat this weekend.</div>
+          <div className="cta-sub">Free, live online, one hour. No payment details asked.</div>
+          <a className="btn-white" href={FREE_SESSION_FORM}>Register for free</a>
+          <div className="cta-note">Questions? WhatsApp +91 99207 99534</div>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -1690,6 +1784,7 @@ export default function App({ initialPage = "Home" }) {
       {page === "Camp"    && <CampPage    setPage={navigate} />}
       {page === "About"   && <AboutPage   setPage={navigate} />}
       {page === "Contact" && <ContactPage />}
+      {page === "FreeSession" && <FreeSessionPage />}
       <Footer setPage={navigate} />
       {page !== "Contact" && <WhatsAppFloat />}
       <Analytics />
