@@ -7,13 +7,14 @@ export const SITE_URL = "https://www.code1o1.com";
 
 export const PAGE_PATHS = {
   Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact", FreeSession: "/free-session",
-  Guides: "/guides",
+  Guides: "/guides", CourseFinder: "/course-finder",
   ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), "/guides/" + g.slug])),
 };
 
 /* Link text for pages whose key is not a plain word */
 export const PAGE_LABELS = {
   FreeSession: "Free Session",
+  CourseFinder: "Course Finder",
   ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), g.navTitle])),
 };
 export const pageLabel = page => PAGE_LABELS[page] || page;
@@ -47,6 +48,10 @@ export const PAGE_META = {
   FreeSession: {
     title: "Free weekend coding session for kids, live online | Code1o1",
     description: "Every weekend, a Code1o1 mentor runs a free one-hour coding session online. Ages 10–14 build an arcade game on Saturday; ages 13–18 build a Python chatbot on Sunday.",
+  },
+  CourseFinder: {
+    title: "Which coding course fits my child? A three-question course finder | Code1o1",
+    description: "Answer three questions about your child's age, experience and interests to see which Code1o1 course fits best, with fees, duration and a free session to try.",
   },
   Guides: {
     title: "Guides for parents: coding, AI and school computer science | Code1o1",

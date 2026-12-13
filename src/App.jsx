@@ -763,6 +763,22 @@ export const css = `
     .wa-float-text { display: none; }
   }
 
+  /* COURSE FINDER */
+  .finder-wrap { max-width: 860px; margin: 0 auto; padding: 7rem 6% 4rem; }
+  .finder-q { margin-bottom: 2.25rem; }
+  .finder-q-title { font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.85rem; }
+  .finder-opts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .finder-opt { background: var(--white); color: var(--ink); font-size: 0.9rem; font-weight: 500; padding: 0.65rem 1.15rem; border-radius: var(--radius-pill); border: 1.5px solid rgba(15,76,129,0.2); transition: all 0.2s; }
+  .finder-opt:hover { border-color: var(--blue); }
+  .finder-opt.on { background: var(--blue); color: white; border-color: var(--blue); }
+  .finder-results { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  .finder-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--blue); margin-bottom: 0.6rem; }
+  .finder-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .finder-note { font-size: 0.85rem; color: var(--muted); margin-top: 1.25rem; line-height: 1.6; }
+  a.finder-link { color: var(--blue); font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+  a.finder-link:hover { text-decoration: underline; }
+  a.btn-outline { text-decoration: none; font-family: 'Poppins', sans-serif; }
+
   /* GUIDES */
   .guide-head { padding: 7rem 6% 2.5rem; max-width: 820px; margin: 0 auto; }
   .guide-title { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1rem; }
@@ -1076,7 +1092,7 @@ function Footer({ setPage }) {
         </div>
         <div>
           <div className="footer-h">Pages</div>
-          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "Guides"].map(p => (
+          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "CourseFinder", "Guides"].map(p => (
             <PageLink key={p} to={p} setPage={setPage} className="footer-link">{pageLabel(p)}</PageLink>
           ))}
         </div>
@@ -1224,6 +1240,103 @@ function FreeSessionPage() {
         </div>
       </div>
     </>
+  );
+}
+
+/* ─── COURSE FINDER ──────────────────────────────────────────── */
+/* Suggests a course from the site's own course data; a mentor confirms the fit at the free session or demo. */
+const FINDER_QUESTIONS = [
+  { id: "age", q: "How old is your child?", opts: [["10-12", "10–12"], ["13-14", "13–14"], ["15-16", "15–16"], ["17-19", "17–19"]] },
+  { id: "exp", q: "Has your child written code before?", opts: [["none", "No, never"], ["little", "A little: Scratch or school lessons"], ["basics", "Yes: some Python or web basics"], ["confident", "Yes: comfortable writing programs"]] },
+  { id: "interest", q: "What sounds most exciting to them?", opts: [["games", "Making games"], ["web", "Building websites"], ["ai", "AI and data"], ["finance", "Money and markets"], ["unsure", "Not sure yet"]] },
+];
+const LEVEL_FIT = {
+  none: { beginner: 3, intermediate: -2, advanced: -4 },
+  little: { beginner: 2, intermediate: 0, advanced: -3 },
+  basics: { beginner: 0, intermediate: 3, advanced: 1 },
+  confident: { beginner: -1, intermediate: 2, advanced: 3 },
+};
+const INTEREST_FIT = {
+  games: { foundations: 3, python1: 2, python2: 2 },
+  web: { webdev: 5 },
+  ai: { aiml: 5, python1: 1, python2: 1 },
+  finance: { finance: 5, python1: 1 },
+  unsure: { foundations: 2, python1: 2 },
+};
+
+function courseAgeRange(age) {
+  const n = String(age).match(/\d+/g) || [];
+  if (/\+/.test(age)) return [Number(n[0]), 99];
+  return [Number(n[0]), Number(n[1] ?? n[0])];
+}
+
+function rankCourses(ans) {
+  const [lo, hi] = ans.age.split("-").map(Number);
+  return COURSES
+    .filter(c => /\d/.test(c.fee) && /week/i.test(c.duration))
+    .filter(c => { const [a, b] = courseAgeRange(c.age); return a <= hi && b >= lo; })
+    .map((c, i) => ({ c, i, score: (LEVEL_FIT[ans.exp][c.level] ?? 0) + (INTEREST_FIT[ans.interest][c.id] ?? 0) }))
+    .sort((x, y) => y.score - x.score || x.i - y.i)
+    .map(x => x.c);
+}
+
+function freeSessionFor(ageBand) {
+  if (ageBand === "10-12") return "Saturday 11:00 am IST, First Game in 60 (ages 10–14)";
+  if (ageBand === "13-14") return "Saturday 11:00 am IST (ages 10–14) or Sunday 5:00 pm IST (ages 13–18)";
+  return "Sunday 5:00 pm IST, Python in an Hour (ages 13–18)";
+}
+
+function CourseFinderPage({ setPage }) {
+  const [ans, setAns] = useState({});
+  const done = FINDER_QUESTIONS.every(q => ans[q.id]);
+  const ranked = done ? rankCourses(ans) : [];
+  return (
+    <div className="bg-white" style={{ minHeight: "80vh" }}>
+      <div className="finder-wrap">
+        <Pill>Course finder</Pill>
+        <h1 className="h1" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)", marginBottom: "1rem" }}>Which course <em>fits?</em></h1>
+        <p className="sub-text" style={{ maxWidth: "620px", marginBottom: "2.5rem" }}>Three quick questions about your child. You'll see the course that fits best, its fee and length, and a free session to try first.</p>
+        {FINDER_QUESTIONS.map(q => (
+          <div className="finder-q" key={q.id}>
+            <div className="finder-q-title">{q.q}</div>
+            <div className="finder-opts" role="group" aria-label={q.q}>
+              {q.opts.map(([v, label]) => (
+                <button key={v} type="button" aria-pressed={ans[q.id] === v} className={"finder-opt" + (ans[q.id] === v ? " on" : "")} onClick={() => setAns({ ...ans, [q.id]: v })}>{label}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {done && ranked.length > 0 && (
+          <div className="finder-results" aria-live="polite">
+            {ranked.slice(0, 2).map((c, i) => (
+              <div className="course-card" key={c.id}>
+                <span className="finder-tag">{i === 0 ? "Best fit" : "Also worth a look"}</span>
+                <div className="course-icon">{c.icon}</div>
+                <div className="course-name">{c.name}</div>
+                <div className="course-desc">{c.desc}</div>
+                <div className="course-meta">
+                  <div className="meta-item"><strong>{c.duration}</strong><span>Duration</span></div>
+                  <div className="meta-item"><strong>{c.fee}</strong><span>Fee</span></div>
+                  <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
+                </div>
+                {perClassLine(c) && <div className="course-perclass">{perClassLine(c)}</div>}
+                <div className="course-outcome">🎯 {c.outcome}</div>
+                {i === 0 && (
+                  <div className="finder-actions">
+                    <a className="btn-blue" href={`https://tally.so/r/gb5zXP?utm_source=course-finder&utm_medium=website&utm_campaign=${c.id}`}>Try a free session first</a>
+                    <button className="btn-outline" onClick={() => setPage("Contact")}>Book a demo</button>
+                  </div>
+                )}
+              </div>
+            ))}
+            <p className="finder-note">Free session for this age: {freeSessionFor(ans.age)}. This is a starting suggestion from our course pages; a mentor confirms the right fit at the free session or demo.</p>
+          </div>
+        )}
+        {done && ranked.length === 0 && (
+          <p className="finder-note">No course matches that age on our site yet. <PageLink to="Contact" setPage={setPage} className="finder-link">Tell us about your child</PageLink> and we'll suggest a path.</p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -1450,6 +1563,9 @@ function HomePage({ setPage }) {
           <div className="flex-center mt-3">
             <button className="btn-outline" onClick={() => setPage("Courses")}>View all 8 courses →</button>
           </div>
+          <div className="flex-center" style={{ marginTop: "1rem" }}>
+            <PageLink to="CourseFinder" setPage={setPage} className="finder-link">Not sure which one? Find the right course in three questions →</PageLink>
+          </div>
         </div>
       </div>
 
@@ -1527,6 +1643,25 @@ function HomePage({ setPage }) {
         </div>
       </div>
 
+      {/* GUIDES FOR PARENTS */}
+      <div className="bg-white">
+        <div className="section">
+          <Pill>Guides for parents</Pill>
+          <h2 className="h2">Straight answers, <em>with sources.</em></h2>
+          <div className="guide-list">
+            {GUIDES.slice(0, 2).map(g => (
+              <PageLink key={g.slug} to={guidePageKey(g.slug)} setPage={setPage} className="guide-card">
+                <div className="guide-card-title">{g.title}</div>
+                <div className="guide-card-desc">{g.description}</div>
+              </PageLink>
+            ))}
+          </div>
+          <div style={{ marginTop: "1.5rem" }}>
+            <PageLink to="Guides" setPage={setPage} className="finder-link">All guides →</PageLink>
+          </div>
+        </div>
+      </div>
+
       <CtaBanner title="Code the future. One line at a time." sub="Book a free, no-obligation demo. Your student writes their first real line of code — on us." setPage={setPage} />
     </>
   );
@@ -1541,6 +1676,9 @@ function CoursesPage({ setPage }) {
           <Pill>All courses</Pill>
           <h1 className="h2" style={{ fontSize: "clamp(2rem,4vw,3rem)" }}>Pick your <em>path.</em></h1>
           <p className="sub-text">Every course is project-based, small-batch, and taught by mentors who actually code. Online or right in your society.</p>
+          <div style={{ marginTop: "1.25rem" }}>
+            <PageLink to="CourseFinder" setPage={setPage} className="finder-link">Not sure which one? Find the right course in three questions →</PageLink>
+          </div>
         </div>
       </div>
       <div className="bg-bg">
@@ -1919,6 +2057,7 @@ export default function App({ initialPage = "Home" }) {
       {page === "Contact" && <ContactPage />}
       {page === "FreeSession" && <FreeSessionPage />}
       {page === "Guides" && <GuidesIndexPage setPage={navigate} />}
+      {page === "CourseFinder" && <CourseFinderPage setPage={navigate} />}
       {guideFromKey(page) && <GuidePage guide={guideFromKey(page)} setPage={navigate} />}
       <Footer setPage={navigate} />
       {page !== "Contact" && <WhatsAppFloat />}
