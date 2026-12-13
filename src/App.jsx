@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel } from "./seo.js";
+import { GUIDES, guidePageKey, guideFromKey } from "./guides.js";
 
 const WHATSAPP_NUMBER = "919920799534";
 const WHATSAPP_GREETING = "Hi Code1o1, I'd like to know more about your coding classes.";
@@ -762,6 +763,37 @@ export const css = `
     .wa-float-text { display: none; }
   }
 
+  /* GUIDES */
+  .guide-head { padding: 7rem 6% 2.5rem; max-width: 820px; margin: 0 auto; }
+  .guide-title { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1rem; }
+  .guide-meta { font-size: 0.85rem; color: var(--muted); }
+  a.guide-back { color: var(--blue); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+  .guide-body { max-width: 820px; margin: 0 auto; padding: 0 6% 4rem; }
+  .guide-body p { font-size: 1.02rem; line-height: 1.85; color: #374151; margin-bottom: 1.25rem; }
+  .guide-body h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); margin: 2.5rem 0 0.9rem; }
+  .guide-body ul { margin: 0 0 1.4rem 1.2rem; }
+  .guide-body li { font-size: 1.02rem; line-height: 1.8; color: #374151; margin-bottom: 0.45rem; }
+  .guide-body a { color: var(--blue); font-weight: 600; }
+  .guide-body a.btn-blue { color: white; }
+  .guide-body strong { color: var(--ink); }
+  .guide-note { background: var(--blue-lt); color: var(--blue); border-radius: var(--radius-sm); padding: 0.9rem 1.1rem; font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.75rem; }
+  .guide-table-wrap { overflow-x: auto; margin: 0 0 1.5rem; }
+  .guide-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .guide-table th { text-align: left; background: var(--blue); color: white; font-weight: 600; padding: 0.75rem 0.9rem; }
+  .guide-table td { padding: 0.75rem 0.9rem; border-top: 1px solid var(--border); color: #374151; vertical-align: top; line-height: 1.55; }
+  .guide-sources { border-top: 1px solid var(--border); margin-top: 2.5rem; padding-top: 1.5rem; }
+  .guide-sources h2 { font-size: 1rem; margin-top: 0; }
+  .guide-sources li { font-size: 0.88rem; }
+  .guide-cta { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 2rem; margin-top: 2.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+  .guide-cta-title { font-weight: 800; font-size: 1.15rem; color: var(--ink); }
+  .guide-cta-sub { font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem; }
+  .guide-list { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  .guide-card { display: block; background: var(--white); border-radius: 20px; padding: 1.75rem 2rem; box-shadow: var(--shadow); text-decoration: none; border: 1.5px solid transparent; transition: all 0.25s; }
+  .guide-card:hover { border-color: rgba(15,76,129,0.18); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .guide-card-title { font-weight: 700; font-size: 1.1rem; color: var(--ink); line-height: 1.35; margin-bottom: 0.4rem; }
+  .guide-card-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+  .guide-card-meta { font-size: 0.78rem; color: var(--blue); font-weight: 600; margin-top: 0.75rem; }
+
   .info-box {
     background: var(--white); border-radius: 16px;
     padding: 1.5rem; border: 1px solid var(--border);
@@ -1044,7 +1076,7 @@ function Footer({ setPage }) {
         </div>
         <div>
           <div className="footer-h">Pages</div>
-          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession"].map(p => (
+          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "Guides"].map(p => (
             <PageLink key={p} to={p} setPage={setPage} className="footer-link">{pageLabel(p)}</PageLink>
           ))}
         </div>
@@ -1192,6 +1224,97 @@ function FreeSessionPage() {
         </div>
       </div>
     </>
+  );
+}
+
+/* ─── GUIDES ─────────────────────────────────────────────────── */
+/* [label](url) links and **bold** inside guide text */
+function richText(text) {
+  const parts = [];
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+  let last = 0, m, i = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    if (m[1]) {
+      const external = /^https?:/.test(m[2]);
+      parts.push(<a key={i++} href={m[2]} {...(external ? { target: "_blank", rel: "noopener" } : {})}>{m[1]}</a>);
+    } else {
+      parts.push(<strong key={i++}>{m[3]}</strong>);
+    }
+    last = re.lastIndex;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+function formatGuideDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${d} ${months[m - 1]} ${y}`;
+}
+
+function GuideBlock({ b }) {
+  if (b.type === "h2") return <h2>{b.text}</h2>;
+  if (b.type === "note") return <div className="guide-note">{richText(b.text)}</div>;
+  if (b.type === "ul") return <ul>{b.items.map((it, i) => <li key={i}>{richText(it)}</li>)}</ul>;
+  if (b.type === "table") {
+    return (
+      <div className="guide-table-wrap">
+        <table className="guide-table">
+          <thead><tr>{b.head.map(h => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{richText(c)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    );
+  }
+  return <p>{richText(b.text)}</p>;
+}
+
+function GuidePage({ guide, setPage }) {
+  return (
+    <div className="bg-white">
+      <div className="guide-head">
+        <PageLink to="Guides" setPage={setPage} className="guide-back">← All guides</PageLink>
+        <div style={{ height: "1rem" }} />
+        <h1 className="guide-title">{guide.title}</h1>
+        <div className="guide-meta">Code1o1 · {formatGuideDate(guide.updated)} · {guide.readMinutes} min read</div>
+      </div>
+      <article className="guide-body">
+        {guide.blocks.map((b, i) => <GuideBlock key={i} b={b} />)}
+        <div className="guide-cta">
+          <div>
+            <div className="guide-cta-title">Try a free coding session this weekend</div>
+            <div className="guide-cta-sub">One hour, live online. Ages 10–14 on Saturday, 13–18 on Sunday.</div>
+          </div>
+          <PageLink to="FreeSession" setPage={setPage} className="btn-blue">See the sessions</PageLink>
+        </div>
+        <div className="guide-sources">
+          <h2>Sources</h2>
+          <ul>{guide.sources.map(src => <li key={src.url}><a href={src.url} target="_blank" rel="noopener">{src.label}</a></li>)}</ul>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function GuidesIndexPage({ setPage }) {
+  return (
+    <div className="bg-white" style={{ minHeight: "70vh" }}>
+      <div className="guide-head" style={{ maxWidth: "1000px" }}>
+        <Pill>Guides for parents</Pill>
+        <h1 className="h1" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)", marginBottom: "1rem" }}>Straight answers, <em>with sources.</em></h1>
+        <p className="sub-text" style={{ maxWidth: "620px" }}>Plain-English guides for parents on coding, AI and school computer science in India, with sources for every fact.</p>
+        <div className="guide-list">
+          {GUIDES.map(g => (
+            <PageLink key={g.slug} to={guidePageKey(g.slug)} setPage={setPage} className="guide-card">
+              <div className="guide-card-title">{g.title}</div>
+              <div className="guide-card-desc">{g.description}</div>
+              <div className="guide-card-meta">{formatGuideDate(g.updated)} · {g.readMinutes} min read</div>
+            </PageLink>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -1795,6 +1918,8 @@ export default function App({ initialPage = "Home" }) {
       {page === "About"   && <AboutPage   setPage={navigate} />}
       {page === "Contact" && <ContactPage />}
       {page === "FreeSession" && <FreeSessionPage />}
+      {page === "Guides" && <GuidesIndexPage setPage={navigate} />}
+      {guideFromKey(page) && <GuidePage guide={guideFromKey(page)} setPage={navigate} />}
       <Footer setPage={navigate} />
       {page !== "Contact" && <WhatsAppFloat />}
       <Analytics />

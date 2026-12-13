@@ -19,6 +19,7 @@ function prerenderPages() {
       const env = { ...process.env, CODE1O1_SKIP_PRERENDER: '1' }
       execFileSync('npx', ['vite', 'build', '--ssr', 'src/entry-server.jsx', '--outDir', 'dist-ssr', '--emptyOutDir'], { stdio: 'inherit', env })
       execFileSync(process.execPath, ['scripts/prerender.mjs'], { stdio: 'inherit', env })
+      execFileSync(process.execPath, ['scripts/indexnow.mjs'], { stdio: 'inherit', env })
     },
   }
 }

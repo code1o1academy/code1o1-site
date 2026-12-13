@@ -1,0 +1,111 @@
+// Parent guides: plain data, rendered by GuidePage in App.jsx and pre-rendered at build time.
+// Block types: p (text, may contain [label](https://url) and **bold**), h2, ul (items), table (head, rows), note.
+// Every fact about other organisations must have a source in `sources`; facts about Code1o1 come only from the site.
+
+export const GUIDES = [
+  {
+    slug: "cbse-computational-thinking-ai-curriculum",
+    title: "CBSE's new Computational Thinking and AI curriculum: a guide for parents of Classes 3–8",
+    navTitle: "CBSE Computational Thinking and AI, explained",
+    description: "From 2026–27, CBSE schools teach Computational Thinking and AI in Classes 3–8. What it covers class by class, how it is assessed, and how to help at home.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    readMinutes: 6,
+    blocks: [
+      { type: "p", text: "From the 2026–27 session, every CBSE school teaches Computational Thinking (CT) and Artificial Intelligence (AI) to children in Classes 3 to 8. The Education Minister launched the curriculum on 1 April 2026. It is not a new exam subject. It is woven into subjects your child already studies, with puzzles in the younger classes and projects and a first look at AI from Class 6. Here is what it covers, how it is assessed and what you can do at home." },
+      { type: "h2", text: "What \"computational thinking\" means" },
+      { type: "p", text: "CBSE's curriculum document names six skills. None of them needs a computer, which is why they can sit inside Mathematics and other subjects:" },
+      { type: "ul", items: [
+        "**Decomposition:** breaking a big problem into small steps, like planning a birthday party one task at a time.",
+        "**Pattern recognition:** spotting what repeats, such as the rule in a number sequence.",
+        "**Abstraction:** keeping the details that matter and ignoring the rest, like a metro map that shows stations but not streets.",
+        "**Algorithm design:** writing clear step-by-step instructions, the way a recipe does.",
+        "**Data analysis:** reading and organising information from tables and charts.",
+        "**Troubleshooting:** finding what went wrong and fixing it.",
+      ] },
+      { type: "h2", text: "Classes 3 to 5: puzzles inside Maths and The World Around Us" },
+      { type: "p", text: "In the primary classes, CT is not a separate period. It is built into Mathematics and The World Around Us (TWAU), with about 50 hours across the year. Each class has a resource book of CT questions that follows the chapters of the textbook, and most of the work happens through puzzles, games and worksheets. The curriculum also mentions block-based coding, giving Scratch as an example." },
+      { type: "h2", text: "Classes 6 to 8: projects and a first look at AI" },
+      { type: "p", text: "From Class 6 the time doubles to about 100 hours a year, split into advanced CT skills (40 hours), introductory AI concepts (20 hours) and projects that cross subjects (40 hours). Computer teachers lead the AI part. The AI topics build up over three years:" },
+      { type: "table", head: ["Class", "AI topics"], rows: [
+        ["6", "What AI is, how it differs from automation, the main ways machines learn, types of data, ethics and staying safe online"],
+        ["7", "Regression, classification and clustering, the main areas of AI (data science, computer vision, language), bias, and showing data in charts"],
+        ["8", "The AI project cycle (define a problem, collect data, try AI tools, reflect and improve), no-code AI tools, fair data and responsible AI"],
+      ] },
+      { type: "h2", text: "Is there an exam?" },
+      { type: "p", text: "There is no board exam for CT and AI. The curriculum asks schools to move away from traditional end-of-term exams towards continuous assessment. In Classes 3 to 5 that means short written tests with CT puzzles, group activities and teachers' observation notes. From Class 6 it adds projects, practical tasks and the student's own reflections." },
+      { type: "h2", text: "Who designed it, and what about Classes 9 to 12?" },
+      { type: "p", text: "The curriculum was prepared by a committee headed by Professor Karthik Raman of IIT Madras, according to Careers360's report of the launch. For Classes 9 to 12, CBSE has said the 2026–27 session continues the previous year's scheme, with NCERT modules on CT and AI used for internal assessment." },
+      { type: "h2", text: "How you can help at home" },
+      { type: "ul", items: [
+        "Play logic games together: Sudoku, tangrams, chess and board games all practise patterns and step-by-step thinking.",
+        "Turn everyday tasks into algorithms: ask your child to write the exact steps for making tea, then follow them literally and see what breaks.",
+        "Try free block-based coding, such as Scratch, where children make small games and animations by snapping blocks together.",
+        "Talk about the AI your family already uses, from map apps to voice assistants: what it gets right, what it gets wrong and what data it might use.",
+        "Ask about the school's CT resource book, so you can see what your child is working on this term.",
+      ] },
+      { type: "h2", text: "Does your child need coding classes for this?" },
+      { type: "p", text: "No. The school curriculum is designed to be taught in class, and none of it requires outside tuition. Coding classes are worth it when a child enjoys this kind of thinking and wants to go further than worksheets: building their own games, websites and programs in a real language such as Python. If you'd like to see whether your child enjoys it, Code1o1 runs a [free one-hour coding session](/free-session) online every weekend." },
+    ],
+    sources: [
+      { label: "CBSE: Computational Thinking and AI curriculum page and handbooks", url: "https://cbseacademic.nic.in/ct-ai.html" },
+      { label: "CBSE: CT and AI Curriculum, Classes 3–8 (2026–27), PDF", url: "https://cbseacademic.nic.in/web_material/CurriculumMain27/CTAI_Pri_2026-27.pdf" },
+      { label: "PIB: Education Minister launches CBSE CT and AI curriculum, 1 April 2026", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2247963" },
+      { label: "CBSE Circular Acad-18/2026: resource books, and Classes 9–12 for 2026–27", url: "https://cbseacademic.nic.in/web_material/Circulars/2026/18_Circular_2026.pdf" },
+      { label: "Careers360: what's in the CBSE AI curriculum for Classes 3–8, 2 April 2026", url: "https://news.careers360.com/cbse-board-syllabus-ai-computational-thinking-subjects-part-of-maths-twau-class-3-4-5-6-7-8-no-exams-curriculum-iit-madras-ncert/amp" },
+    ],
+  },
+  {
+    slug: "coding-classes-for-kids-cost-india",
+    title: "How much do coding classes for kids cost in India? Prices compared (2026)",
+    navTitle: "What coding classes for kids cost in India",
+    description: "From about ₹650 an hour with a private tutor to over ₹2,800 for a one-on-one class on a large platform: what coding classes for kids cost in India, and what to ask before you pay.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    readMinutes: 5,
+    blocks: [
+      { type: "note", text: "This guide is published by Code1o1, which also runs coding classes; our own prices are in the table with everyone else's. Prices were checked on the providers' own websites in December 2026 and change often, especially discounts." },
+      { type: "p", text: "Coding classes for children in India range from a few hundred rupees an hour with a freelance tutor to more than ₹2,500 for a single one-on-one class on a big online platform. The price per class depends mostly on three things: how many children share the teacher, how long the class is, and how big a package you buy upfront." },
+      { type: "h2", text: "Prices side by side" },
+      { type: "table", head: ["Provider and format", "Class length", "Price per class", "Roughly per hour"], rows: [
+        ["Private tutors on Superprof, Mumbai (average across tutors)", "Usually 1 hour", "₹657", "₹657"],
+        ["Codingal Plus: 4–5 children per teacher", "60 min", "₹709", "₹709"],
+        ["Code1o1: two live classes a week", "60 min", "about ₹700–900", "₹700–900"],
+        ["Codingal Premier: 2–3 children per teacher", "60 min", "₹1,050", "₹1,050"],
+        ["Codingal Prime: one-on-one", "45 min", "₹1,300", "about ₹1,730"],
+        ["BrightChamps: one-on-one, depending on package", "60 min", "₹1,000–2,833", "₹1,000–2,833"],
+      ] },
+      { type: "p", text: "Platform prices are the discounted prices shown on their websites, which also show higher \"original\" prices. BrightChamps' per-class price falls as the package grows: a 6-class package works out at about ₹2,833 a class, a 66-class package at about ₹2,424, and some 30-class packages at about ₹1,000." },
+      { type: "h2", text: "What changes the price" },
+      { type: "ul", items: [
+        "**One-on-one or group.** Sharing the teacher with even two or three other children can cut the price by a quarter or more.",
+        "**Class length.** Compare per hour, not per class: a 45-minute class at ₹1,300 costs more per hour than a 60-minute class at ₹1,050.",
+        "**Package size.** Big upfront packages bring the per-class price down but lock you in for months. Check what happens if your child loses interest.",
+        "**Discounts.** Many platforms show a struck-through price next to the real one. The real one is what you pay.",
+        "**Tax.** Some providers show prices before GST. Ask whether the price you see is the final one.",
+      ] },
+      { type: "h2", text: "Questions to ask before you pay" },
+      { type: "ul", items: [
+        "How long is each class, and how many classes are in the package?",
+        "Will my child have the same teacher every time?",
+        "What will my child have built by the end of the course?",
+        "Can we pause, reschedule a missed class or get a refund for unused classes?",
+        "Is there a free trial class first?",
+      ] },
+      { type: "h2", text: "Is the most expensive option the best?" },
+      { type: "p", text: "Not necessarily. A higher price usually buys one-on-one attention and a large company's systems, not a better teacher. For most children, what matters is a teacher they get on with, classes often enough to keep momentum, and projects they're proud of. A free trial class is the cheapest way to judge all three." },
+      { type: "p", text: "Code1o1 runs a [free one-hour coding session](/free-session) online every weekend, and you can see all our [course fees](/courses) on one page." },
+    ],
+    sources: [
+      { label: "Superprof: coding classes in Mumbai, average price", url: "https://superprof.co.in/lessons/computer-programming/mumbai" },
+      { label: "Codingal: class formats and prices (llms-full.txt)", url: "https://www.codingal.com/en-us/llms-full.txt" },
+      { label: "BrightChamps: Intermediate Coding Class, Grades 7–12 (66 classes)", url: "https://brightchamps.com/en-in/courses/coding-classes-for-kids/intermediate-coding-course-grade-7-to-12" },
+      { label: "BrightChamps: Beginner Coding Class, Grades 4–6 (30 classes)", url: "https://brightchamps.com/en-in/courses/coding-classes-for-kids/beginner-coding-course-grade-4-to-6" },
+      { label: "BrightChamps: Introduction to Coding, Grades 2–3 (6 classes)", url: "https://brightchamps.com/en-in/courses/coding-classes-for-kids/coding-introduction-grade-2-to-3" },
+      { label: "Code1o1: course fees", url: "https://www.code1o1.com/courses" },
+    ],
+  },
+];
+
+export const guidePageKey = slug => "Guide:" + slug;
+export const guideFromKey = key => GUIDES.find(g => guidePageKey(g.slug) === key);
