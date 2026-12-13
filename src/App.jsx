@@ -1103,6 +1103,16 @@ const FREE_SESSIONS = [
     desc: "Your child writes real Python and builds a simple chatbot that answers back, in one hour." },
 ];
 
+/* Keep a shared link's utm tags (e.g. ?utm_source=whatsapp) on the way to the form, so sign-ups show where they came from */
+function carryUtmTags(e) {
+  const incoming = new URLSearchParams(window.location.search);
+  const target = new URL(FREE_SESSION_FORM);
+  for (const k of ["utm_source", "utm_medium", "utm_campaign"]) {
+    if (incoming.get(k)) target.searchParams.set(k, incoming.get(k));
+  }
+  e.currentTarget.href = target.toString();
+}
+
 function FreeSessionPage() {
   return (
     <>
@@ -1116,7 +1126,7 @@ function FreeSessionPage() {
             Every weekend, a Code1o1 mentor runs a free one-hour coding session online. Your child builds a small working project from scratch, and you see how we teach before you spend anything.
           </p>
           <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
-            <a className="btn-blue" href={FREE_SESSION_FORM}>Register for free</a>
+            <a className="btn-blue" href={FREE_SESSION_FORM} onClick={carryUtmTags}>Register for free</a>
             {["Free", "1 Hour", "Live Online", "Ages 10–18"].map(b => (
               <span key={b} style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--blue)", background: "var(--blue-lt)", padding: "0.35rem 0.9rem", borderRadius: "999px", border: "1px solid rgba(15,76,129,0.15)" }}>{b}</span>
             ))}
@@ -1140,7 +1150,7 @@ function FreeSessionPage() {
                   <div className="meta-item"><strong>{s.time}</strong><span>Time</span></div>
                   <div className="meta-item"><strong>1 Hour</strong><span>Length</span></div>
                 </div>
-                <a className="btn-course" style={{ textDecoration: "none", display: "block" }} href={FREE_SESSION_FORM}>Register for {s.day}</a>
+                <a className="btn-course" style={{ textDecoration: "none", display: "block" }} href={FREE_SESSION_FORM} onClick={carryUtmTags}>Register for {s.day}</a>
               </div>
             ))}
           </div>
@@ -1177,7 +1187,7 @@ function FreeSessionPage() {
         <div className="cta-inner">
           <div className="cta-h2">Book a free seat this weekend.</div>
           <div className="cta-sub">Free, live online, one hour. No payment details asked.</div>
-          <a className="btn-white" href={FREE_SESSION_FORM}>Register for free</a>
+          <a className="btn-white" href={FREE_SESSION_FORM} onClick={carryUtmTags}>Register for free</a>
           <div className="cta-note">Questions? WhatsApp +91 99207 99534</div>
         </div>
       </div>
