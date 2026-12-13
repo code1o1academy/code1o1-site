@@ -1,12 +1,21 @@
 // Page addresses, <head> tags and machine-readable files for search engines and AI assistants.
 // Every title and description below reuses wording that already appears on the page it describes.
 
+import { GUIDES, guidePageKey } from "./guides.js";
+
 export const SITE_URL = "https://www.code1o1.com";
 
-export const PAGE_PATHS = { Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact", FreeSession: "/free-session" };
+export const PAGE_PATHS = {
+  Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact", FreeSession: "/free-session",
+  Guides: "/guides",
+  ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), "/guides/" + g.slug])),
+};
 
 /* Link text for pages whose key is not a plain word */
-export const PAGE_LABELS = { FreeSession: "Free Session" };
+export const PAGE_LABELS = {
+  FreeSession: "Free Session",
+  ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), g.navTitle])),
+};
 export const pageLabel = page => PAGE_LABELS[page] || page;
 
 export function pageFromPath(pathname) {
@@ -39,6 +48,11 @@ export const PAGE_META = {
     title: "Free weekend coding session for kids, live online | Code1o1",
     description: "Every weekend, a Code1o1 mentor runs a free one-hour coding session online. Ages 10–14 build an arcade game on Saturday; ages 13–18 build a Python chatbot on Sunday.",
   },
+  Guides: {
+    title: "Guides for parents: coding, AI and school computer science | Code1o1",
+    description: "Plain-English guides for parents on coding, AI and school computer science in India, with sources for every fact.",
+  },
+  ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), { title: `${g.title} | Code1o1`, description: g.description }])),
 };
 
 const ORG_DESCRIPTION = "Mumbai's youth-led coding academy for students aged 10–18. Real code. Real projects. Real skills.";
@@ -133,11 +147,73 @@ function ogImage(page) {
   return OG_IMAGES[page] || "/og-default.jpg";
 }
 
+/* The free weekend sessions as schema.org Events: the next eight Saturdays and Sundays after the build date (IST). */
+const FREE_SESSIONS_LD = [
+  { weekday: 6, hour: 11, name: "First Game in 60: free online coding session for kids aged 10–14", ages: "10-14",
+    description: "A free one-hour live online session. Children aged 10–14 build a simple arcade game with a Code1o1 mentor." },
+  { weekday: 0, hour: 17, name: "Python in an Hour: free online coding session for teens aged 13–18", ages: "13-18",
+    description: "A free one-hour live online session. Teens aged 13–18 write real Python and build a simple chatbot with a Code1o1 mentor." },
+];
+
+function istDate(d) {
+  const ist = new Date(d.getTime() + 5.5 * 3600 * 1000);
+  return { y: ist.getUTCFullYear(), m: ist.getUTCMonth(), day: ist.getUTCDate(), weekday: ist.getUTCDay() };
+}
+
+function sessionEvents(now, weeks = 8) {
+  const pad = n => String(n).padStart(2, "0");
+  const today = istDate(now);
+  const events = [];
+  for (const s of FREE_SESSIONS_LD) {
+    let offset = (s.weekday - today.weekday + 7) % 7 || 7;
+    for (let w = 0; w < weeks; w++, offset += 7) {
+      const d = new Date(Date.UTC(today.y, today.m, today.day + offset));
+      const date = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+      events.push({
+        "@context": "https://schema.org",
+        "@type": "Event",
+        name: s.name,
+        description: s.description,
+        startDate: `${date}T${pad(s.hour)}:00:00+05:30`,
+        endDate: `${date}T${pad(s.hour + 1)}:00:00+05:30`,
+        eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+        eventStatus: "https://schema.org/EventScheduled",
+        location: { "@type": "VirtualLocation", url: pageUrl("FreeSession") },
+        image: SITE_URL + "/og-free-session.jpg",
+        isAccessibleForFree: true,
+        typicalAgeRange: s.ages,
+        offers: { "@type": "Offer", price: 0, priceCurrency: "INR", availability: "https://schema.org/InStock", url: pageUrl("FreeSession") },
+        organizer: { "@type": "Organization", name: "Code1o1", url: SITE_URL + "/" },
+      });
+    }
+  }
+  return events.sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
+function articleLd(guide) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: guide.title,
+    description: guide.description,
+    datePublished: guide.published,
+    dateModified: guide.updated,
+    author: { "@type": "Organization", name: "Code1o1", url: SITE_URL + "/" },
+    publisher: { "@id": SITE_URL + "/#organization" },
+    mainEntityOfPage: pageUrl(guidePageKey(guide.slug)),
+    image: SITE_URL + "/og-default.jpg",
+    citation: guide.sources.map(src => src.url),
+  };
+}
+
 export function headTags(page, courses) {
   const meta = PAGE_META[page] || PAGE_META.Home;
   const url = pageUrl(page);
   const blocks = [organization()];
   if (page === "Courses" || page === "Home") blocks.push(courseList(courses));
+  if (page === "FreeSession") blocks.push(...sessionEvents(new Date()));
+  const guide = GUIDES.find(g => guidePageKey(g.slug) === page);
+  if (guide) blocks.push(articleLd(guide));
   const jsonLd = blocks
     .map(b => `<script type="application/ld+json">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`)
     .join("\n    ");
@@ -173,8 +249,11 @@ export function llmsTxt(courses) {
   const courseLines = courses
     .map(c => `- ${c.name} (${c.levelLabel}; ${c.duration}; fee ${c.fee}; ages ${c.age}): ${c.desc} Outcome: ${c.outcome}.`)
     .join("\n");
-  const pageLines = Object.keys(PAGE_PATHS)
+  const pageLines = Object.keys(PAGE_PATHS).filter(p => !p.startsWith("Guide:"))
     .map(p => `- [${pageLabel(p)}](${pageUrl(p)}): ${PAGE_META[p].description}`)
+    .join("\n");
+  const guideLines = GUIDES
+    .map(g => `- [${g.title}](${pageUrl(guidePageKey(g.slug))}): ${g.description}`)
     .join("\n");
   return `# Code1o1
 
@@ -183,6 +262,10 @@ export function llmsTxt(courses) {
 ## Pages
 
 ${pageLines}
+
+## Guides for parents
+
+${guideLines}
 
 ## Courses
 
