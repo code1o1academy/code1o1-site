@@ -4,6 +4,20 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { applyPageHead, PAGE_PATHS, pageFromPath } from "./seo.js";
 
 const WHATSAPP_NUMBER = "919920799534";
+const WHATSAPP_GREETING = "Hi Code1o1, I'd like to know more about your coding classes.";
+const CLASSES_PER_WEEK = 2; // every student has two live classes a week
+
+/* "28 live classes · about ₹700 each", worked out from a course's duration and fee */
+function perClassLine(c) {
+  const fee = Number(String(c.fee).replace(/[^0-9]/g, ""));
+  const weeks = /week/i.test(c.duration) ? (c.duration.match(/\d+/g) || []).map(Number) : [];
+  if (!fee || !weeks.length) return null;
+  const counts = weeks.map(w => w * CLASSES_PER_WEEK);
+  const prices = counts.map(n => Math.round(fee / n / 50) * 50).sort((a, b) => a - b);
+  const classes = counts.length > 1 ? `${counts[0]}–${counts[counts.length - 1]}` : `${counts[0]}`;
+  const lo = prices[0], hi = prices[prices.length - 1];
+  return `${classes} live classes · about ₹${lo === hi ? lo : `${lo}–${hi}`} each`;
+}
 // eslint-disable-next-line react-refresh/only-export-components -- shared with the prerender step
 export const COURSES = [
   { id:"foundations", icon:"🧱", level:"beginner", levelLabel:"Beginner",
@@ -518,6 +532,8 @@ export const css = `
   .meta-item strong { display: block; color: var(--ink); font-weight: 600; }
   .meta-item span { color: var(--muted); }
 
+  .course-perclass { font-size: 0.76rem; color: var(--muted); margin: -0.6rem 0 1.25rem; }
+
   .course-outcome {
     font-size: 0.8rem; color: var(--blue); font-weight: 500;
     background: var(--blue-lt); border-radius: var(--radius-sm);
@@ -727,6 +743,22 @@ export const css = `
   }
 
   .wa-btn:hover { background: #1fb955; transform: translateY(-1px); }
+
+  .wa-float {
+    position: fixed; right: 20px; bottom: 20px; z-index: 990;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #25d366; color: black;
+    font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 700;
+    padding: 0.75rem 1.25rem; border-radius: var(--radius-pill);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    text-decoration: none; transition: background 0.22s, transform 0.22s;
+  }
+  .wa-float:hover { background: #1fb955; transform: translateY(-2px); }
+  .wa-float-icon { font-size: 1.2rem; line-height: 1; }
+  @media (max-width: 640px) {
+    .wa-float { right: 16px; bottom: 16px; padding: 0.8rem; }
+    .wa-float-text { display: none; }
+  }
 
   .info-box {
     background: var(--white); border-radius: 16px;
@@ -982,6 +1014,22 @@ function Navbar({ page, setPage }) {
   );
 }
 
+/* ─── WHATSAPP BUTTON (every page except Contact, which has its own) ─── */
+function WhatsAppFloat() {
+  return (
+    <a
+      className="wa-float"
+      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_GREETING)}`}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Chat on WhatsApp"
+    >
+      <span className="wa-float-icon" aria-hidden="true">💬</span>
+      <span className="wa-float-text">Chat on WhatsApp</span>
+    </a>
+  );
+}
+
 /* ─── FOOTER ─────────────────────────────────────────────────── */
 function Footer({ setPage }) {
   return (
@@ -1167,6 +1215,7 @@ function HomePage({ setPage }) {
                   <div className="meta-item"><strong>{c.fee}</strong><span>Fee</span></div>
                   <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
                 </div>
+                {perClassLine(c) && <div className="course-perclass">{perClassLine(c)}</div>}
                 <button className="btn-course" onClick={() => setPage("Contact")}>Book Demo</button>
               </div>
             ))}
@@ -1281,6 +1330,7 @@ function CoursesPage({ setPage }) {
                   <div className="meta-item"><strong>{c.fee}</strong><span>Fee</span></div>
                   <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
                 </div>
+                {perClassLine(c) && <div className="course-perclass">{perClassLine(c)}</div>}
                 <div className="course-outcome">🎯 {c.outcome}</div>
                 <button className="btn-course" onClick={() => setPage("Contact")}>Book Your Demo Now</button>
               </div>
@@ -1641,6 +1691,7 @@ export default function App({ initialPage = "Home" }) {
       {page === "About"   && <AboutPage   setPage={navigate} />}
       {page === "Contact" && <ContactPage />}
       <Footer setPage={navigate} />
+      {page !== "Contact" && <WhatsAppFloat />}
       <Analytics />
       <SpeedInsights />
     </div>
