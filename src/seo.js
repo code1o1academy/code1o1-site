@@ -3,7 +3,11 @@
 
 export const SITE_URL = "https://www.code1o1.com";
 
-export const PAGE_PATHS = { Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact" };
+export const PAGE_PATHS = { Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact", FreeSession: "/free-session" };
+
+/* Link text for pages whose key is not a plain word */
+export const PAGE_LABELS = { FreeSession: "Free Session" };
+export const pageLabel = page => PAGE_LABELS[page] || page;
 
 export function pageFromPath(pathname) {
   const clean = (pathname || "/").replace(/\/+$/, "") || "/";
@@ -30,6 +34,10 @@ export const PAGE_META = {
   Contact: {
     title: "Book a demo | Code1o1",
     description: "We will reach out within 24 hours to book your free, no-obligation demo session.",
+  },
+  FreeSession: {
+    title: "Free weekend coding session for kids, live online | Code1o1",
+    description: "Every weekend, a Code1o1 mentor runs a free one-hour coding session online. Ages 10–14 build an arcade game on Saturday; ages 13–18 build a Python chatbot on Sunday.",
   },
 };
 
@@ -158,7 +166,7 @@ export function llmsTxt(courses) {
     .map(c => `- ${c.name} (${c.levelLabel}; ${c.duration}; fee ${c.fee}; ages ${c.age}): ${c.desc} Outcome: ${c.outcome}.`)
     .join("\n");
   const pageLines = Object.keys(PAGE_PATHS)
-    .map(p => `- [${p}](${pageUrl(p)}): ${PAGE_META[p].description}`)
+    .map(p => `- [${pageLabel(p)}](${pageUrl(p)}): ${PAGE_META[p].description}`)
     .join("\n");
   return `# Code1o1
 
@@ -179,5 +187,6 @@ ${courseLines}
 - Shubham Tanna: +91 99874 15701
 - WhatsApp: https://wa.me/919920799534
 - Free demo session: ${pageUrl("Contact")}
+- Free weekend coding session: ${pageUrl("FreeSession")}
 `;
 }
