@@ -127,6 +127,12 @@ function courseList(courses) {
   };
 }
 
+/* 1200 × 630 link-preview images (WhatsApp, LinkedIn, X) */
+const OG_IMAGES = { FreeSession: "/og-free-session.jpg" };
+function ogImage(page) {
+  return OG_IMAGES[page] || "/og-default.jpg";
+}
+
 export function headTags(page, courses) {
   const meta = PAGE_META[page] || PAGE_META.Home;
   const url = pageUrl(page);
@@ -144,8 +150,10 @@ export function headTags(page, courses) {
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
-    `<meta property="og:image" content="${SITE_URL}/logo.png" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${SITE_URL}${ogImage(page)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     jsonLd,
   ].join("\n    ");
 }
