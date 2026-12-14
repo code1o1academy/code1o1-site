@@ -75,7 +75,7 @@ export const css = `
     --blue-lt: #daeaf7;
     --white: #ffffff;
     --ink: #111827;
-    --muted: #6b7280;
+    --muted: #5f6672;
     --border: rgba(15,76,129,0.1);
     --shadow: 0 2px 16px rgba(15,76,129,0.07);
     --shadow-lg: 0 8px 40px rgba(15,76,129,0.12);
@@ -462,7 +462,7 @@ export const css = `
 
   .proof-item { text-align: center; }
   .proof-n { font-size: 2.2rem; font-weight: 800; color: white; line-height: 1; }
-  .proof-l { font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .proof-l { font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.82); margin-top: 4px; }
 
   /* CARDS — BUILDS */
   .builds-grid {
@@ -520,7 +520,7 @@ export const css = `
   }
 
   .lv-beginner { background: #e8f9ef; color: #1a7a4a; }
-  .lv-intermediate { background: #fff3e0; color: #b35a00; }
+  .lv-intermediate { background: #fff3e0; color: #9a4a00; }
   .lv-advanced { background: var(--blue-lt); color: var(--blue); }
 
   .course-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
@@ -577,7 +577,7 @@ export const css = `
 
   .why-icon { font-size: 1.9rem; margin-bottom: 0.9rem; }
   .why-title { font-size: 1rem; font-weight: 700; color: white; margin-bottom: 0.5rem; }
-  .why-desc { font-size: 0.86rem; color: rgba(255,255,255,0.62); line-height: 1.7; }
+  .why-desc { font-size: 0.86rem; color: rgba(255,255,255,0.82); line-height: 1.7; }
 
   /* STEPS */
   .steps-grid {
@@ -963,12 +963,12 @@ export const css = `
 
   .footer-logo { font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 0.75rem; }
   .footer-logo span { color: #5aa3e0; }
-  .footer-tag { font-size: 0.82rem; color: rgba(255,255,255,0.42); line-height: 1.7; }
+  .footer-tag { font-size: 0.82rem; color: rgba(255,255,255,0.62); line-height: 1.7; }
   .footer-email { font-size: 0.82rem; color: #5aa3e0; margin-top: 0.75rem; text-decoration: none; display: block; }
 
   .footer-h {
     font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.12em; color: rgba(255,255,255,0.35); margin-bottom: 1.1rem;
+    letter-spacing: 0.12em; color: rgba(255,255,255,0.58); margin-bottom: 1.1rem;
   }
 
   .footer-link {
@@ -991,7 +991,7 @@ export const css = `
     align-items: center; flex-wrap: wrap; gap: 1rem;
   }
 
-  .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.28); }
+  .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.55); }
 
   /* UTILITIES */
   .bg-white { background: var(--white); }
