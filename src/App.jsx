@@ -779,6 +779,26 @@ export const css = `
   a.finder-link:hover { text-decoration: underline; }
   a.btn-outline { text-decoration: none; font-family: 'Poppins', sans-serif; }
 
+  /* PUZZLES */
+  .puzzle-grid { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  .puzzle { background: var(--white); border-radius: 20px; padding: 1.75rem 2rem; box-shadow: var(--shadow); break-inside: avoid; }
+  .puzzle-skill { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--blue); margin-bottom: 0.4rem; }
+  .puzzle-title { font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.6rem; }
+  .puzzle p, .puzzle li { font-size: 0.98rem; line-height: 1.75; color: #374151; }
+  .puzzle ol, .puzzle ul { margin: 0.5rem 0 0.5rem 1.3rem; }
+  .puzzle-code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--bg); border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.6rem 0; font-size: 0.95rem; }
+  .puzzle-space { border-bottom: 1.5px dashed rgba(15,76,129,0.25); height: 2.2rem; margin-top: 0.4rem; }
+  .puzzle-grid-svg { margin: 0.75rem 0; max-width: 220px; }
+  .puzzle-answers li { margin-bottom: 0.6rem; }
+  @media print {
+    .c-nav, .c-mob-menu, .footer, .wa-float, .no-print { display: none !important; }
+    body { background: white; }
+    .bg-white, .bg-bg { background: white !important; }
+    .finder-wrap { padding-top: 1rem; }
+    .puzzle { box-shadow: none; border: 1px solid #ccc; }
+    .puzzle-answers { break-before: page; }
+  }
+
   /* GUIDES */
   .guide-head { padding: 7rem 6% 2.5rem; max-width: 820px; margin: 0 auto; }
   .guide-title { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1rem; }
@@ -1092,7 +1112,7 @@ function Footer({ setPage }) {
         </div>
         <div>
           <div className="footer-h">Pages</div>
-          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "CourseFinder", "Guides"].map(p => (
+          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "CourseFinder", "Guides", "Puzzles"].map(p => (
             <PageLink key={p} to={p} setPage={setPage} className="footer-link">{pageLabel(p)}</PageLink>
           ))}
         </div>
@@ -1335,6 +1355,76 @@ function CourseFinderPage({ setPage }) {
         {done && ranked.length === 0 && (
           <p className="finder-note">No course matches that age on our site yet. <PageLink to="Contact" setPage={setPage} className="finder-link">Tell us about your child</PageLink> and we'll suggest a path.</p>
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── FREE PUZZLES (printable) ──────────────────────────────── */
+function RobotGrid() {
+  const cells = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    cells.push(<rect key={`${r}-${c}`} x={c * 40 + 1} y={r * 40 + 1} width="38" height="38" fill={r === 4 && c === 0 ? "#daeaf7" : "white"} stroke="#9ca3af" />);
+  }
+  return (
+    <svg className="puzzle-grid-svg" viewBox="0 0 202 202" role="img" aria-label="A 5 by 5 grid. The robot starts in the bottom-left square, facing up.">
+      {cells}
+      <path d="M20 192 L20 170 M12 178 L20 170 L28 178" stroke="#0f4c81" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const PUZZLES = [
+  { skill: "Pattern recognition", title: "1. What comes next?", body: <><p>Fill in the next two numbers.</p><div className="puzzle-code">3, 6, 12, 24, ___, ___</div></>,
+    answer: "48 and 96. Each number is double the one before." },
+  { skill: "Pattern recognition", title: "2. A trickier pattern", body: <><p>Find the next number, then explain the rule in one sentence.</p><div className="puzzle-code">2, 5, 10, 17, 26, ___</div></>,
+    answer: "37. The gaps are 3, 5, 7, 9, so the next gap is 11. (Each number is also a square number plus one: 1+1, 4+1, 9+1, and so on.)" },
+  { skill: "Algorithms", title: "3. Where does the robot stop?", body: <><p>The robot starts in the shaded bottom-left square, facing up. <strong>F</strong> moves it forward one square, <strong>L</strong> turns it left and <strong>R</strong> turns it right, without moving. Follow the program and mark where it stops.</p><RobotGrid /><div className="puzzle-code">F F R F F F L F</div></>,
+    answer: "Fourth square from the left, fourth row from the bottom, facing up. After F F it is two squares up; R turns it right; F F F takes it three squares right; L turns it up again; the last F moves it one more square up." },
+  { skill: "Debugging", title: "4. Find the bug", body: <><p>These instructions for making lemonade have one step in the wrong place. Which one, and where should it go?</p><ol><li>Pour the lemonade into a glass.</li><li>Squeeze two lemons into a jug.</li><li>Add water and sugar to the jug.</li><li>Stir until the sugar dissolves.</li></ol></>,
+    answer: "Step 1 should be last: you can't pour the lemonade until it has been made." },
+  { skill: "Loops", title: "5. What shape?", body: <><p>A turtle follows this program. What shape does it draw?</p><div className="puzzle-code">repeat 4 times:<br />&nbsp;&nbsp;move forward 3 steps<br />&nbsp;&nbsp;turn right 90 degrees</div><p>Bonus: what would you change to draw a triangle?</p></>,
+    answer: "A square with sides of 3 steps. For a triangle: repeat 3 times and turn 120 degrees each time." },
+  { skill: "Conditions", title: "6. What do you take?", body: <><p>Follow the rule exactly.</p><div className="puzzle-code">if it is raining: take an umbrella<br />otherwise, if it is sunny: take a cap<br />otherwise: take nothing</div><p>What do you take on a cloudy day with no rain?</p></>,
+    answer: "Nothing. It isn't raining, and it isn't sunny, so only the last rule applies." },
+  { skill: "Abstraction", title: "7. Only what matters", body: <><p>You are telling a new classmate how to walk from the school gate to the library. Tick the details they actually need.</p><ul><li>The walls in the corridor are yellow</li><li>Turn left after the canteen</li><li>There are 42 steps on the main staircase</li><li>The library is the second door on the right</li><li>The guard's name is Ramesh</li></ul></>,
+    answer: "\"Turn left after the canteen\" and \"the library is the second door on the right\". The rest is true but doesn't help them get there; leaving it out is abstraction." },
+  { skill: "Binary", title: "8. Secret numbers", body: <><p>Four cards have 8, 4, 2 and 1 dots. To show a number, you turn some cards face up and add their dots. Each card is either up (1) or down (0).</p><div className="puzzle-code">8 &nbsp;4 &nbsp;2 &nbsp;1<br />1 &nbsp;0 &nbsp;1 &nbsp;1 &nbsp;= ?</div><p>Which number is shown? Then work out how to show 6.</p></>,
+    answer: "11, because 8 + 2 + 1 = 11. Six is 0 1 1 0 (4 + 2). This is how computers store numbers: in binary." },
+];
+
+function PuzzlesPage({ setPage }) {
+  return (
+    <div className="bg-bg" style={{ minHeight: "80vh" }}>
+      <div className="finder-wrap">
+        <Pill>Free printable puzzles</Pill>
+        <h1 className="h1" style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.4rem)", marginBottom: "1rem" }}>Think like a <em>coder.</em></h1>
+        <p className="sub-text" style={{ maxWidth: "640px" }}>Eight puzzles for ages 10–13 that practise the thinking behind coding: spotting patterns, writing exact steps, finding bugs, loops, conditions and binary. No computer needed. Answers are at the end.</p>
+        <div className="no-print" style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", marginTop: "1.5rem" }}>
+          <button className="btn-blue" onClick={() => window.print()}>Print the puzzles</button>
+          <PageLink to={guidePageKey("cbse-computational-thinking-ai-curriculum")} setPage={setPage} className="finder-link">Why this matters for CBSE Classes 3–8 →</PageLink>
+        </div>
+        <div className="puzzle-grid">
+          {PUZZLES.map(pz => (
+            <section className="puzzle" key={pz.title}>
+              <div className="puzzle-skill">{pz.skill}</div>
+              <h2 className="puzzle-title">{pz.title}</h2>
+              {pz.body}
+              <div className="puzzle-space" />
+            </section>
+          ))}
+        </div>
+        <section className="puzzle puzzle-answers" style={{ marginTop: "2rem" }}>
+          <h2 className="puzzle-title">Answers</h2>
+          <ol>{PUZZLES.map(pz => <li key={pz.title}><strong>{pz.title.replace(/^\d+\. /, "")}:</strong> {pz.answer}</li>)}</ol>
+        </section>
+        <div className="guide-cta no-print">
+          <div>
+            <div className="guide-cta-title">Enjoyed these? Try real code next.</div>
+            <div className="guide-cta-sub">A free one-hour session online every weekend. Ages 10–14 on Saturday, 13–18 on Sunday.</div>
+          </div>
+          <PageLink to="FreeSession" setPage={setPage} className="btn-blue">See the sessions</PageLink>
+        </div>
       </div>
     </div>
   );
@@ -2058,6 +2148,7 @@ export default function App({ initialPage = "Home" }) {
       {page === "FreeSession" && <FreeSessionPage />}
       {page === "Guides" && <GuidesIndexPage setPage={navigate} />}
       {page === "CourseFinder" && <CourseFinderPage setPage={navigate} />}
+      {page === "Puzzles" && <PuzzlesPage setPage={navigate} />}
       {guideFromKey(page) && <GuidePage guide={guideFromKey(page)} setPage={navigate} />}
       <Footer setPage={navigate} />
       {page !== "Contact" && <WhatsAppFloat />}
