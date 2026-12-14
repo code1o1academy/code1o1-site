@@ -1981,6 +1981,8 @@ function ContactPage() {
   const [form, setForm] = useState({ name: "", phone: "", grade: "", course: "", mode: "" });
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
+  // When the details could not be saved, the parent finishes by pressing Send in WhatsApp.
+  const [waLink, setWaLink] = useState("");
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -2012,9 +2014,10 @@ function ContactPage() {
       form.course && `Course: ${form.course}`,
       form.mode && `Mode: ${form.mode}`,
     ].filter(Boolean);
-    setSent(true);
+    const link = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    setWaLink(link);
     setSending(false);
-    window.location.assign(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`);
+    window.location.assign(link);
   }
 
   return (
@@ -2030,7 +2033,21 @@ function ContactPage() {
             We will reach out within 24 hours to book your free, no-obligation demo session.
           </p>
 
-          {sent ? (
+          {waLink && !sent ? (
+            <div className="success-box">
+              <div className="success-emoji">💬</div>
+              <div className="success-title">One last step</div>
+              <div className="success-sub">
+                WhatsApp should have opened with your details. Press <strong style={{ color: "var(--blue)" }}>Send</strong> there so we receive your request; we reply within 24 hours.
+              </div>
+              <a className="wa-btn" href={waLink} target="_blank" rel="noreferrer" style={{ marginTop: "1.25rem" }}>
+                <span style={{ fontSize: "1.2rem" }}>💬</span> Open WhatsApp again
+              </a>
+              <div className="success-sub" style={{ marginTop: "1rem", fontSize: "0.82rem" }}>
+                Prefer a call? <a href="tel:+919920799534" style={{ color: "var(--blue)", fontWeight: 600 }}>+91 99207 99534</a>
+              </div>
+            </div>
+          ) : sent ? (
             <div className="success-box">
               <div className="success-emoji">🚀</div>
               <div className="success-title">You are on the list!</div>
