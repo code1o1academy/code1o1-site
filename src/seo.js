@@ -7,7 +7,7 @@ export const SITE_URL = "https://www.code1o1.com";
 
 export const PAGE_PATHS = {
   Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact", FreeSession: "/free-session",
-  Guides: "/guides", CourseFinder: "/course-finder",
+  Guides: "/guides", CourseFinder: "/course-finder", Puzzles: "/puzzles",
   ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), "/guides/" + g.slug])),
 };
 
@@ -15,6 +15,7 @@ export const PAGE_PATHS = {
 export const PAGE_LABELS = {
   FreeSession: "Free Session",
   CourseFinder: "Course Finder",
+  Puzzles: "Free Puzzles",
   ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), g.navTitle])),
 };
 export const pageLabel = page => PAGE_LABELS[page] || page;
@@ -52,6 +53,10 @@ export const PAGE_META = {
   CourseFinder: {
     title: "Which coding course fits my child? A three-question course finder | Code1o1",
     description: "Answer three questions about your child's age, experience and interests to see which Code1o1 course fits best, with fees, duration and a free session to try.",
+  },
+  Puzzles: {
+    title: "Free computational thinking puzzles for ages 10–13 (printable) | Code1o1",
+    description: "Eight free, printable puzzles that practise the thinking behind coding: patterns, algorithms, debugging, loops and binary. Answers at the end. For ages 10–13.",
   },
   Guides: {
     title: "Guides for parents: coding, AI and school computer science | Code1o1",

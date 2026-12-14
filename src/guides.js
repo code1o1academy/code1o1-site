@@ -43,6 +43,7 @@ export const GUIDES = [
         "Try free block-based coding, such as Scratch, where children make small games and animations by snapping blocks together.",
         "Talk about the AI your family already uses, from map apps to voice assistants: what it gets right, what it gets wrong and what data it might use.",
         "Ask about the school's CT resource book, so you can see what your child is working on this term.",
+        "Print our free [computational thinking puzzles](/puzzles) for ages 10–13 and solve them together; the answers are at the end.",
       ] },
       { type: "h2", text: "Does your child need coding classes for this?" },
       { type: "p", text: "No. The school curriculum is designed to be taught in class, and none of it requires outside tuition. Coding classes are worth it when a child enjoys this kind of thinking and wants to go further than worksheets: building their own games, websites and programs in a real language such as Python. If you'd like to see whether your child enjoys it, Code1o1 runs a [free one-hour coding session](/free-session) online every weekend." },
