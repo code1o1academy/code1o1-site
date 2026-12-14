@@ -12,6 +12,9 @@ const { render, css, COURSES } = await import(pathToFileURL(path.join(root, 'dis
 const { PAGE_PATHS, headTags, sitemapXml, robotsTxt, llmsTxt } = await import(pathToFileURL(path.join(root, 'src', 'seo.js')).href)
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+// Preload the main body font so text paints in the right face first time.
+const fontFile = fs.readdirSync(path.join(dist, 'assets')).find(f => /^instrument-sans-latin-wdth-normal-.*\.woff2$/.test(f))
+const fontPreload = fontFile ? `<link rel="preload" href="/assets/${fontFile}" as="font" type="font/woff2" crossorigin>\n    ` : ''
 if (!template.includes('<div id="root"></div>') || !template.includes('<title>Code1o1</title>')) {
   throw new Error('prerender: index.html template markers not found')
 }
@@ -19,7 +22,7 @@ if (!template.includes('<div id="root"></div>') || !template.includes('<title>Co
 for (const [page, urlPath] of Object.entries(PAGE_PATHS)) {
   const appHtml = render(page)
   const html = template
-    .replace('<title>Code1o1</title>', `${headTags(page, COURSES)}\n    <style id="c101-styles">${css}</style>`)
+    .replace('<title>Code1o1</title>', `${fontPreload}${headTags(page, COURSES)}\n    <style id="c101-styles">${css}</style>`)
     .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
   const outDir = urlPath === '/' ? dist : path.join(dist, urlPath.slice(1))
   fs.mkdirSync(outDir, { recursive: true })

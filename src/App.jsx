@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { Gamepad2, MessageCircle, Target, Flame, Bot, Globe, Terminal, ChartColumn, Cog, Users, Wrench, Map as MapIcon, House, Phone, CircleCheck, User, Mail, MapPin, Laptop, CalendarDays, Blocks, Zap, Building2, TrendingUp, Tent, Star, Sparkles } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel } from "./seo.js";
 import { GUIDES, guidePageKey, guideFromKey } from "./guides.js";
+import { css } from "./styles.js";
 import { FAQ } from "./faq.js";
 
 const WHATSAPP_NUMBER = "919920799534";
@@ -65,962 +67,68 @@ export const COURSES = [
     outcome:"Final showcase with games, a website, and Python programs" },
 ];
 
-export const css = `
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg: #e9eaec;
-    --blue: #0f4c81;
-    --blue-hover: #1460a3;
-    --blue-lt: #daeaf7;
-    --white: #ffffff;
-    --ink: #111827;
-    --muted: #5f6672;
-    --border: rgba(15,76,129,0.1);
-    --shadow: 0 2px 16px rgba(15,76,129,0.07);
-    --shadow-lg: 0 8px 40px rgba(15,76,129,0.12);
-    --radius: 16px;
-    --radius-sm: 10px;
-    --radius-pill: 999px;
-  }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'Poppins', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-
-  ::selection { background: var(--blue); color: white; }
-
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
-
-  img { max-width: 100%; display: block; }
-  button { font-family: 'Poppins', sans-serif; cursor: pointer; }
-  a.c-nav-logo, a.c-nav-link, a.c-mob-link, a.footer-link { text-decoration: none; font-family: 'Poppins', sans-serif; cursor: pointer; line-height: normal; }
-  a.c-nav-link { display: inline-block; }
-  a.btn-blue, a.btn-white { text-decoration: none; font-family: 'Poppins', sans-serif; }
-
-  /* NAV */
-  .c-nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-    height: 68px;
-    background: rgba(233,234,236,0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center;
-    padding: 0 6%;
-    justify-content: space-between;
-  }
-
-  .c-nav-logo {
-    display: flex; align-items: center; gap: 0px;
-    background: none; border: none; padding: 0;
-    cursor: pointer;
-  }
-  .nav-logo-img {
-    height: 34px;
-    width: auto;
-    object-fit: contain;
-  }
-  .c-nav-logo-text {
-    font-size: 1.4rem; font-weight: 800;
-    color: var(--blue); letter-spacing: -0.03em;
-  }
-
-  .c-nav-links {
-    display: flex; align-items: center; gap: 2rem;
-  }
-
-  .c-nav-link {
-    font-size: 0.875rem; font-weight: 500;
-    color: var(--muted); background: none; border: none;
-    padding: 4px 0; position: relative; transition: color 0.2s;
-  }
-
-  .c-nav-link::after {
-    content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
-    height: 2px; background: var(--blue); border-radius: 2px;
-    transform: scaleX(0); transition: transform 0.2s;
-    transform-origin: left;
-  }
-
-  .c-nav-link:hover { color: var(--blue); }
-  .c-nav-link:hover::after { transform: scaleX(1); }
-  .c-nav-link.active { color: var(--blue); }
-  .c-nav-link.active::after { transform: scaleX(1); }
-
-  .c-nav-cta {
-    background: var(--blue); color: white;
-    font-size: 0.85rem; font-weight: 600;
-    padding: 0.55rem 1.4rem;
-    border-radius: var(--radius-pill); border: none;
-    transition: all 0.2s;
-    box-shadow: 0 4px 14px rgba(15,76,129,0.28);
-  }
-
-  .c-nav-cta:hover {
-    background: var(--blue-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(15,76,129,0.35);
-  }
-
-  .c-hamburger {
-    display: none; flex-direction: column; gap: 5px;
-    background: none; border: none; padding: 4px;
-  }
-
-  .c-hamburger span {
-    display: block; width: 22px; height: 2px;
-    background: var(--blue); border-radius: 2px; transition: all 0.3s;
-  }
-
-  .c-mob-menu {
-    display: none; position: fixed;
-    top: 68px; left: 0; right: 0; z-index: 999;
-    background: var(--white);
-    border-bottom: 1px solid var(--border);
-    padding: 1.5rem 6%;
-    flex-direction: column; gap: 4px;
-    box-shadow: var(--shadow);
-  }
-
-  .c-mob-menu.open { display: flex; }
-
-  .c-mob-link {
-    font-size: 0.95rem; font-weight: 500;
-    color: var(--muted); background: none; border: none;
-    text-align: left; padding: 0.7rem 0;
-    border-bottom: 1px solid var(--border);
-    transition: color 0.2s;
-  }
-
-  .c-mob-link:hover { color: var(--blue); }
-
-  @media (max-width: 768px) {
-    .c-nav-links { display: none; }
-    .c-hamburger { display: flex; }
-  }
-
-  /* BUTTONS */
-  .btn-blue {
-    background: var(--blue); color: white;
-    font-size: 0.95rem; font-weight: 600;
-    padding: 0.85rem 2rem;
-    border-radius: var(--radius-pill); border: none;
-    transition: all 0.22s;
-    box-shadow: 0 4px 18px rgba(15,76,129,0.25);
-    display: inline-block;
-  }
-
-  .btn-blue:hover {
-    background: var(--blue-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(15,76,129,0.32);
-  }
-
-  .btn-outline {
-    background: transparent; color: var(--blue);
-    font-size: 0.95rem; font-weight: 600;
-    padding: 0.85rem 2rem;
-    border-radius: var(--radius-pill);
-    border: 2px solid rgba(15,76,129,0.25);
-    transition: all 0.22s;
-    display: inline-block;
-  }
-
-  .btn-outline:hover {
-    border-color: var(--blue);
-    background: var(--blue-lt);
-  }
-
-  .btn-white {
-    background: white; color: var(--blue);
-    font-size: 1rem; font-weight: 700;
-    padding: 0.95rem 2.25rem;
-    border-radius: var(--radius-pill); border: none;
-    transition: all 0.22s;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
-    display: inline-block;
-  }
-
-  .btn-white:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-  }
-
-  /* LABEL PILL */
-  .label-pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-size: 0.75rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--blue); background: var(--blue-lt);
-    padding: 0.3rem 0.9rem; border-radius: var(--radius-pill);
-    border: 1px solid rgba(15,76,129,0.15);
-    margin-bottom: 1.1rem;
-  }
-
-  .label-pill-white {
-    color: rgba(255,255,255,0.75);
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(255,255,255,0.15);
-  }
-
-  /* HEADINGS */
-  .h1 {
-    font-size: clamp(2.6rem, 5.5vw, 4.4rem);
-    font-weight: 800; line-height: 1.08;
-    letter-spacing: -0.025em; color: var(--ink);
-  }
-
-  .h2 {
-    font-size: clamp(1.9rem, 3.2vw, 2.9rem);
-    font-weight: 800; line-height: 1.12;
-    letter-spacing: -0.02em; color: var(--ink);
-    margin-bottom: 0.9rem;
-  }
-
-  .h2 em { font-style: italic; color: var(--blue); }
-  .h1 em { font-style: italic; color: var(--blue); }
-
-  .sub-text {
-    color: var(--muted); font-size: 1.05rem;
-    max-width: 500px; line-height: 1.75;
-  }
-
-  /* SECTION */
-  .section {
-    padding: 5.5rem 6%;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  /* HERO */
-  .hero-wrap {
-    padding-top: 68px;
-    min-height: 100vh;
-    display: flex; align-items: center;
-    position: relative; overflow: hidden;
-    background:
-      radial-gradient(ellipse 65% 55% at 5% 95%, rgba(15,76,129,0.07) 0%, transparent 60%),
-      radial-gradient(ellipse 50% 45% at 95% 5%, rgba(15,76,129,0.05) 0%, transparent 60%),
-      var(--bg);
-  }
-
-  .hero-blob {
-    position: absolute; border-radius: 50%;
-    filter: blur(70px); pointer-events: none; opacity: 0.6;
-  }
-
-  .hero-blob-1 {
-    width: 500px; height: 500px;
-    background: rgba(15,76,129,0.08);
-    top: -100px; right: -100px;
-  }
-
-  .hero-blob-2 {
-    width: 350px; height: 350px;
-    background: rgba(15,76,129,0.06);
-    bottom: -80px; left: 8%;
-  }
-
-  .hero-inner {
-    position: relative; z-index: 2;
-    width: 100%; max-width: 1200px; margin: 0 auto;
-    padding: 4rem 6%;
-    display: grid;
-    grid-template-columns: 1fr 400px;
-    gap: 3rem; align-items: center;
-  }
-
-  @media (max-width: 960px) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .hero-card-col { display: none; }
-  }
-
-  .hero-pill-dot {
-    width: 7px; height: 7px;
-    background: var(--blue); border-radius: 50%;
-    animation: dot-pulse 2s ease infinite;
-  }
-
-  @keyframes dot-pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.6); }
-  }
-
-  .hero-h1 { margin: 0 0 1.5rem; }
-
-  .hero-sub {
-    font-size: 1.1rem; color: var(--muted);
-    max-width: 480px; line-height: 1.75;
-    margin-bottom: 2.5rem;
-  }
-
-  .hero-actions {
-    display: flex; gap: 1rem; flex-wrap: wrap;
-    align-items: center; margin-bottom: 3.5rem;
-  }
-
-  .hero-stats {
-    display: flex; gap: 2.5rem; flex-wrap: wrap;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .stat-n {
-    font-size: 2rem; font-weight: 800;
-    color: var(--blue); line-height: 1;
-  }
-
-  .stat-l {
-    font-size: 0.76rem; font-weight: 500;
-    color: var(--muted); margin-top: 3px;
-    text-transform: uppercase; letter-spacing: 0.05em;
-  }
-
-  /* HERO CARD */
-  .hero-card {
-    background: var(--white); border-radius: 24px;
-    padding: 1.75rem;
-    box-shadow: var(--shadow-lg);
-    position: relative;
-  }
-
-  .hero-card-badge {
-    position: absolute; top: -14px; right: 20px;
-    background: var(--blue); color: white;
-    font-size: 0.75rem; font-weight: 700;
-    padding: 0.35rem 1rem; border-radius: var(--radius-pill);
-    box-shadow: 0 4px 14px rgba(15,76,129,0.35);
-  }
-
-  .hero-card-head {
-    display: flex; align-items: center;
-    gap: 10px; margin-bottom: 1.4rem;
-  }
-
-  .hero-card-av {
-    width: 42px; height: 42px; border-radius: 50%;
-    background: var(--blue-lt);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.1rem; flex-shrink: 0;
-  }
-
-  .hero-card-name { font-weight: 700; font-size: 0.9rem; }
-  .hero-card-sub { font-size: 0.75rem; color: var(--muted); }
-
-  .hero-card-row {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--bg); border-radius: 12px;
-    padding: 0.8rem 1rem; margin-bottom: 0.6rem;
-    transition: transform 0.2s;
-  }
-
-  .hero-card-row:hover { transform: translateX(4px); }
-
-  .hero-card-row-icon {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: var(--blue-lt);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1rem; flex-shrink: 0;
-  }
-
-  .hero-card-row-name { font-weight: 600; font-size: 0.84rem; }
-
-  .hero-card-tag {
-    display: inline-block; font-size: 0.68rem; font-weight: 600;
-    color: var(--blue); background: var(--blue-lt);
-    padding: 2px 7px; border-radius: var(--radius-pill);
-    margin-top: 2px;
-  }
-
-  .hero-card-quote {
-    margin-top: 1.1rem; background: #f0f7ff;
-    border-radius: 12px; padding: 0.9rem 1rem;
-    font-size: 0.8rem; color: var(--blue);
-    font-weight: 500; line-height: 1.6;
-  }
-
-  /* PROOF STRIP */
-  .proof-strip {
-    background: var(--blue); padding: 3rem 6%;
-  }
-
-  .proof-inner {
-    max-width: 1200px; margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .proof-item { text-align: center; }
-  .proof-n { font-size: 2.2rem; font-weight: 800; color: white; line-height: 1; }
-  .proof-l { font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.82); margin-top: 4px; }
-
-  /* CARDS — BUILDS */
-  .builds-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.25rem; margin-top: 2.5rem;
-  }
-
-  .build-card {
-    background: var(--white); border-radius: var(--radius);
-    padding: 1.75rem;
-    border: 1.5px solid transparent;
-    box-shadow: var(--shadow);
-    transition: all 0.28s;
-  }
-
-  .build-card:hover {
-    border-color: rgba(15,76,129,0.15);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .build-emoji { font-size: 2rem; margin-bottom: 0.9rem; }
-  .build-title { font-weight: 700; font-size: 0.97rem; margin-bottom: 0.4rem; }
-  .build-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.65; }
-
-  /* CARDS — COURSES */
-  .courses-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.5rem; margin-top: 2.5rem;
-  }
-
-  .course-card {
-    background: var(--white); border-radius: 20px;
-    padding: 2rem; display: flex; flex-direction: column;
-    border: 1.5px solid transparent;
-    box-shadow: var(--shadow);
-    transition: all 0.28s;
-  }
-
-  .course-card:hover {
-    border-color: rgba(15,76,129,0.18);
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .course-level {
-    display: inline-block; font-size: 0.7rem;
-    font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.07em;
-    padding: 0.28rem 0.85rem;
-    border-radius: var(--radius-pill);
-    margin-bottom: 1rem;
-  }
-
-  .lv-beginner { background: #e8f9ef; color: #1a7a4a; }
-  .lv-intermediate { background: #fff3e0; color: #9a4a00; }
-  .lv-advanced { background: var(--blue-lt); color: var(--blue); }
-
-  .course-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
-  .course-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; line-height: 1.3; }
-  .course-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.65; flex: 1; margin-bottom: 1.5rem; }
-
-  .course-meta {
-    display: flex; gap: 1.25rem; flex-wrap: wrap;
-    margin-bottom: 1.25rem;
-  }
-
-  .meta-item { font-size: 0.78rem; }
-  .meta-item strong { display: block; color: var(--ink); font-weight: 600; }
-  .meta-item span { color: var(--muted); }
-
-  .course-perclass { font-size: 0.76rem; color: var(--muted); margin: -0.6rem 0 1.25rem; }
-
-  .course-outcome {
-    font-size: 0.8rem; color: var(--blue); font-weight: 500;
-    background: var(--blue-lt); border-radius: var(--radius-sm);
-    padding: 0.65rem 0.9rem; margin-bottom: 1.5rem;
-    line-height: 1.5;
-  }
-
-  .btn-course {
-    background: transparent; color: var(--blue);
-    font-size: 0.875rem; font-weight: 600;
-    padding: 0.7rem 1.5rem;
-    border-radius: var(--radius-pill);
-    border: 2px solid rgba(15,76,129,0.22);
-    transition: all 0.2s; text-align: center; width: 100%;
-  }
-
-  .btn-course:hover { background: var(--blue); color: white; border-color: var(--blue); }
-
-  /* WHY SECTION */
-  .why-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 1.5rem; margin-top: 2.5rem;
-  }
-
-  .why-card {
-    background: rgba(255,255,255,0.09);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 18px; padding: 2rem;
-    transition: all 0.25s;
-  }
-
-  .why-card:hover {
-    background: rgba(255,255,255,0.15);
-    transform: translateY(-3px);
-  }
-
-  .why-icon { font-size: 1.9rem; margin-bottom: 0.9rem; }
-  .why-title { font-size: 1rem; font-weight: 700; color: white; margin-bottom: 0.5rem; }
-  .why-desc { font-size: 0.86rem; color: rgba(255,255,255,0.82); line-height: 1.7; }
-
-  /* STEPS */
-  .steps-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 2rem; margin-top: 2.5rem;
-  }
-
-  .step-card {
-    background: var(--white); border-radius: 20px;
-    padding: 2rem; position: relative;
-    box-shadow: var(--shadow); transition: transform 0.25s;
-  }
-
-  .step-card:hover { transform: translateY(-4px); }
-
-  .step-badge {
-    width: 40px; height: 40px; border-radius: 50%;
-    background: var(--blue); color: white;
-    font-weight: 800; font-size: 1rem;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 1.25rem;
-  }
-
-  .step-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
-  .step-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
-  .step-arrow { position: absolute; right: -1.1rem; top: 2.2rem; color: var(--border); font-size: 1.5rem; z-index: 2; }
-  @media (max-width: 640px) { .step-arrow { display: none; } }
-
-  /* TESTIMONIALS */
-  .testi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-    gap: 1.5rem; margin-top: 2.5rem;
-  }
-
-  .testi-card {
-    background: var(--white); border-radius: 20px;
-    padding: 2rem; border: 1px solid var(--border);
-    transition: box-shadow 0.25s;
-  }
-
-  .testi-card:hover { box-shadow: var(--shadow); }
-
-  .testi-av {
-    width: 38px; height: 38px; border-radius: 50%;
-    background: var(--blue-lt);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.1rem; margin-bottom: 1.1rem;
-  }
-
-  .testi-stars { color: #f59e0b; font-size: 0.95rem; letter-spacing: 2px; margin-bottom: 0.9rem; }
-  .testi-quote { font-size: 0.88rem; color: var(--ink); line-height: 1.75; font-style: italic; margin-bottom: 1.4rem; }
-  .testi-name { font-weight: 700; font-size: 0.9rem; }
-  .testi-role { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-
-  /* CTA SECTION */
-  .cta-section {
-    background: var(--blue); text-align: center;
-    padding: 6rem 6%; position: relative; overflow: hidden;
-  }
-
-  .cta-blob {
-    position: absolute; border-radius: 50%;
-    filter: blur(70px); pointer-events: none;
-  }
-
-  .cta-blob-1 { width: 420px; height: 420px; background: rgba(255,255,255,0.06); top: -120px; right: -80px; }
-  .cta-blob-2 { width: 300px; height: 300px; background: rgba(255,255,255,0.04); bottom: -80px; left: -50px; }
-
-  .cta-inner { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; }
-  .cta-h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; color: white; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 1rem; }
-  .cta-sub { color: rgba(255,255,255,0.68); font-size: 1.05rem; line-height: 1.75; margin-bottom: 2.5rem; }
-  .cta-note { color: rgba(255,255,255,0.45); font-size: 0.82rem; margin-top: 1.1rem; }
-
-  /* CONTACT PAGE */
-  .contact-page { padding-top: 68px; }
-
-  .contact-grid {
-    max-width: 1200px; margin: 0 auto;
-    padding: 4rem 6%;
-    display: grid;
-    grid-template-columns: 1fr 420px;
-    gap: 4rem; align-items: start;
-  }
-
-  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
-
-  .form-box {
-    background: var(--white); border-radius: 24px;
-    padding: 2.5rem; box-shadow: var(--shadow-lg);
-  }
-
-  .form-label {
-    display: block; font-size: 0.77rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.09em;
-    color: var(--muted); margin-bottom: 0.5rem;
-  }
-
-  .form-input {
-    width: 100%; background: var(--bg);
-    border: 1.5px solid transparent; border-radius: var(--radius-sm);
-    padding: 0.82rem 1.1rem; font-family: 'Poppins', sans-serif;
-    font-size: 0.95rem; color: var(--ink); outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .form-input::placeholder { color: #b0b5bd; }
-  .form-input:focus { border-color: rgba(15,76,129,0.38); background: white; }
-
-  .form-select {
-    width: 100%; background: var(--bg);
-    border: 1.5px solid transparent; border-radius: var(--radius-sm);
-    padding: 0.82rem 1.1rem; font-family: 'Poppins', sans-serif;
-    font-size: 0.95rem; color: var(--ink); outline: none;
-    appearance: none; transition: border-color 0.2s;
-  }
-
-  .form-select:focus { border-color: rgba(15,76,129,0.38); background: white; }
-  .form-group { margin-bottom: 1.25rem; }
-
-  .success-box {
-    background: #f0f8ff; border: 1.5px solid rgba(15,76,129,0.2);
-    border-radius: 16px; padding: 2.5rem; text-align: center;
-  }
-
-  .success-emoji { font-size: 3rem; margin-bottom: 1rem; }
-  .success-title { font-weight: 700; font-size: 1.15rem; margin-bottom: 0.75rem; }
-  .success-sub { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
-
-  /* CONTACT ASIDE */
-  .contact-aside h2 {
-    font-size: clamp(1.8rem, 3vw, 2.4rem);
-    font-weight: 800; line-height: 1.2; letter-spacing: -0.02em;
-    margin-bottom: 1rem; color: var(--ink);
-  }
-
-  .contact-aside p { color: var(--muted); font-size: 0.95rem; line-height: 1.75; margin-bottom: 2rem; }
-
-  .c-detail { display: flex; gap: 14px; margin-bottom: 1.5rem; align-items: flex-start; }
-
-  .c-detail-icon {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: var(--blue-lt);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.1rem; flex-shrink: 0;
-  }
-
-  .c-detail-label {
-    font-size: 0.74rem; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--muted); margin-bottom: 3px; display: block;
-  }
-
-  .c-detail-val { font-size: 0.9rem; color: var(--ink); }
-  .c-detail-val a { color: var(--blue); text-decoration: none; font-weight: 500; }
-
-  .wa-btn {
-    display: inline-flex; align-items: center; gap: 10px;
-    background: #25d366; color: black;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.9rem; font-weight: 700;
-    padding: 0.82rem 1.75rem; border-radius: var(--radius-pill);
-    border: none; transition: all 0.22s; margin-top: 0.5rem;
-    box-shadow: 0 4px 14px rgba(37,211,102,0.28);
-    text-decoration: none;
-  }
-
-  .wa-btn:hover { background: #1fb955; transform: translateY(-1px); }
-
-  .wa-float {
-    position: fixed; right: 20px; bottom: 20px; z-index: 990;
-    display: inline-flex; align-items: center; gap: 8px;
-    background: #25d366; color: black;
-    font-family: 'Poppins', sans-serif; font-size: 0.88rem; font-weight: 700;
-    padding: 0.75rem 1.25rem; border-radius: var(--radius-pill);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
-    text-decoration: none; transition: background 0.22s, transform 0.22s;
-  }
-  .wa-float:hover { background: #1fb955; transform: translateY(-2px); }
-  .wa-float-icon { font-size: 1.2rem; line-height: 1; }
-  @media (max-width: 640px) {
-    .wa-float { right: 16px; bottom: 16px; padding: 0.8rem; }
-    .wa-float-text { display: none; }
-  }
-
-  /* COURSE FINDER */
-  .finder-wrap { max-width: 860px; margin: 0 auto; padding: 7rem 6% 4rem; }
-  .finder-q { margin-bottom: 2.25rem; }
-  .finder-q-title { font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.85rem; }
-  .finder-opts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .finder-opt { background: var(--white); color: var(--ink); font-size: 0.9rem; font-weight: 500; padding: 0.65rem 1.15rem; border-radius: var(--radius-pill); border: 1.5px solid rgba(15,76,129,0.2); transition: all 0.2s; }
-  .finder-opt:hover { border-color: var(--blue); }
-  .finder-opt.on { background: var(--blue); color: white; border-color: var(--blue); }
-  .finder-results { display: grid; gap: 1.25rem; margin-top: 1rem; }
-  .finder-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--blue); margin-bottom: 0.6rem; }
-  .finder-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
-  .finder-note { font-size: 0.85rem; color: var(--muted); margin-top: 1.25rem; line-height: 1.6; }
-  a.finder-link { color: var(--blue); font-weight: 600; font-size: 0.92rem; text-decoration: none; }
-  a.finder-link:hover { text-decoration: underline; }
-  a.btn-outline { text-decoration: none; font-family: 'Poppins', sans-serif; }
-
-  /* PUZZLES */
-  .puzzle-grid { display: grid; gap: 1.25rem; margin-top: 2rem; }
-  .puzzle { background: var(--white); border-radius: 20px; padding: 1.75rem 2rem; box-shadow: var(--shadow); break-inside: avoid; }
-  .puzzle-skill { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--blue); margin-bottom: 0.4rem; }
-  .puzzle-title { font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.6rem; }
-  .puzzle p, .puzzle li { font-size: 0.98rem; line-height: 1.75; color: #374151; }
-  .puzzle ol, .puzzle ul { margin: 0.5rem 0 0.5rem 1.3rem; }
-  .puzzle-code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--bg); border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.6rem 0; font-size: 0.95rem; }
-  .puzzle-space { border-bottom: 1.5px dashed rgba(15,76,129,0.25); height: 2.2rem; margin-top: 0.4rem; }
-  .puzzle-grid-svg { margin: 0.75rem 0; max-width: 220px; }
-  .puzzle-answers li { margin-bottom: 0.6rem; }
-  @media print {
-    .c-nav, .c-mob-menu, .footer, .wa-float, .no-print { display: none !important; }
-    body { background: white; }
-    .bg-white, .bg-bg { background: white !important; }
-    .finder-wrap { padding-top: 1rem; }
-    .puzzle { box-shadow: none; border: 1px solid #ccc; }
-    .puzzle-answers { break-before: page; }
-  }
-
-  /* GUIDES */
-  .guide-head { padding: 7rem 6% 2.5rem; max-width: 820px; margin: 0 auto; }
-  .guide-title { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1rem; }
-  .guide-meta { font-size: 0.85rem; color: var(--muted); }
-  a.guide-back { color: var(--blue); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
-  .guide-body { max-width: 820px; margin: 0 auto; padding: 0 6% 4rem; }
-  .guide-body p { font-size: 1.02rem; line-height: 1.85; color: #374151; margin-bottom: 1.25rem; }
-  .guide-body h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); margin: 2.5rem 0 0.9rem; }
-  .guide-body ul { margin: 0 0 1.4rem 1.2rem; }
-  .guide-body li { font-size: 1.02rem; line-height: 1.8; color: #374151; margin-bottom: 0.45rem; }
-  .guide-body a { color: var(--blue); font-weight: 600; }
-  .guide-body a.btn-blue { color: white; }
-  .guide-body strong { color: var(--ink); }
-  .guide-note { background: var(--blue-lt); color: var(--blue); border-radius: var(--radius-sm); padding: 0.9rem 1.1rem; font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.75rem; }
-  .guide-table-wrap { overflow-x: auto; margin: 0 0 1.5rem; }
-  .guide-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
-  .guide-table th { text-align: left; background: var(--blue); color: white; font-weight: 600; padding: 0.75rem 0.9rem; }
-  .guide-table td { padding: 0.75rem 0.9rem; border-top: 1px solid var(--border); color: #374151; vertical-align: top; line-height: 1.55; }
-  .guide-sources { border-top: 1px solid var(--border); margin-top: 2.5rem; padding-top: 1.5rem; }
-  .guide-sources h2 { font-size: 1rem; margin-top: 0; }
-  .guide-sources li { font-size: 0.88rem; }
-  .guide-cta { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 2rem; margin-top: 2.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
-  .guide-cta-title { font-weight: 800; font-size: 1.15rem; color: var(--ink); }
-  .guide-cta-sub { font-size: 0.9rem; color: var(--muted); margin-top: 0.25rem; }
-  .guide-list { display: grid; gap: 1.25rem; margin-top: 2rem; }
-  .guide-card { display: block; background: var(--white); border-radius: 20px; padding: 1.75rem 2rem; box-shadow: var(--shadow); text-decoration: none; border: 1.5px solid transparent; transition: all 0.25s; }
-  .guide-card:hover { border-color: rgba(15,76,129,0.18); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-  .guide-card-title { font-weight: 700; font-size: 1.1rem; color: var(--ink); line-height: 1.35; margin-bottom: 0.4rem; }
-  .guide-card-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
-  .guide-card-meta { font-size: 0.78rem; color: var(--blue); font-weight: 600; margin-top: 0.75rem; }
-
-  .info-box {
-    background: var(--white); border-radius: 16px;
-    padding: 1.5rem; border: 1px solid var(--border);
-    box-shadow: var(--shadow); margin-top: 2rem;
-  }
-
-  .info-box-title {
-    font-size: 0.74rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--blue); margin-bottom: 1rem;
-  }
-
-  .info-row {
-    display: flex; gap: 8px;
-    font-size: 0.875rem; color: var(--muted);
-    padding: 0.38rem 0;
-  }
-
-  .info-row strong { color: var(--ink); font-weight: 600; }
-
-  /* ABOUT PAGE */
-  .about-header { padding: 7rem 6% 3rem; max-width: 1200px; margin: 0 auto; }
-
-  .about-split {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 4rem; align-items: center; margin-top: 4rem;
-  }
-
-  @media (max-width: 768px) { .about-split { grid-template-columns: 1fr; } }
-
-  .about-nums {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
-  }
-
-  .about-num-card {
-    background: var(--white); border-radius: 16px;
-    padding: 1.5rem; text-align: center; box-shadow: var(--shadow);
-  }
-
-  .about-num-n { font-size: 2rem; font-weight: 800; color: var(--blue); }
-  .about-num-l { font-size: 0.72rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
-
-  .founders-grid {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 1.5rem; margin-top: 2.5rem;
-  }
-
-  @media (max-width: 640px) { .founders-grid { grid-template-columns: 1fr; } }
-
-  .founder-card {
-    background: var(--white); border-radius: 20px;
-    padding: 2rem; box-shadow: var(--shadow);
-    border: 1.5px solid transparent; transition: all 0.28s;
-  }
-
-  .founder-card:hover { border-color: rgba(15,76,129,0.2); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-
-  .founder-av {
-    width: 54px; height: 54px; border-radius: 50%;
-    background: var(--blue); color: white;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1rem; font-weight: 800; margin-bottom: 1rem;
-  }
-
-  .founder-name { font-weight: 700; font-size: 1.05rem; }
-  .founder-role { font-size: 0.74rem; color: var(--blue); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 0.75rem; }
-  .founder-bio { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
-  .founder-ph { font-size: 0.82rem; color: var(--muted); margin-top: 0.75rem; }
-  .founder-ph a { color: var(--blue); text-decoration: none; font-weight: 500; }
-
-  /* CAMP */
-  .camp-header { padding: 7rem 6% 3rem; max-width: 1200px; margin: 0 auto; }
-
-  .camp-feats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.25rem; margin-top: 2.5rem;
-  }
-
-  .camp-feat {
-    background: var(--white); border-radius: 18px; padding: 1.75rem;
-    text-align: center; box-shadow: var(--shadow);
-    border: 1.5px solid transparent; transition: all 0.25s;
-  }
-
-  .camp-feat:hover { border-color: rgba(15,76,129,0.18); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-  .camp-feat-icon { font-size: 2.4rem; margin-bottom: 0.75rem; }
-  .camp-feat-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
-  .camp-feat-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
-
-  .camp-weeks {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 1.5rem; margin-top: 2.5rem;
-  }
-
-  @media (max-width: 640px) { .camp-weeks { grid-template-columns: 1fr; } }
-
-  .camp-week-card {
-    background: var(--white); border-radius: 20px;
-    padding: 2rem; box-shadow: var(--shadow);
-  }
-
-  .cw-pill {
-    display: inline-block; font-size: 0.72rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.09em;
-    color: var(--blue); background: var(--blue-lt);
-    padding: 0.25rem 0.8rem; border-radius: var(--radius-pill);
-    margin-bottom: 1rem;
-  }
-
-  .camp-week-card h3 { font-weight: 700; font-size: 1.05rem; margin-bottom: 1rem; }
-
-  .camp-week-card ul { list-style: none; }
-
-  .camp-week-card li {
-    font-size: 0.875rem; color: var(--muted);
-    padding: 0.38rem 0; border-bottom: 1px solid var(--bg);
-    display: flex; align-items: flex-start; gap: 8px;
-  }
-
-  .camp-week-card li::before { content: "✦"; color: var(--blue); font-size: 0.6rem; margin-top: 5px; flex-shrink: 0; }
-
-  /* FOOTER */
-  .footer { background: #111827; padding: 4rem 6% 2.5rem; }
-
-  .footer-grid {
-    max-width: 1200px; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 3rem; margin-bottom: 3rem;
-  }
-
-  .footer-logo { font-size: 1.3rem; font-weight: 800; color: white; margin-bottom: 0.75rem; }
-  .footer-logo span { color: #5aa3e0; }
-  .footer-tag { font-size: 0.82rem; color: rgba(255,255,255,0.62); line-height: 1.7; }
-  .footer-email { font-size: 0.82rem; color: #5aa3e0; margin-top: 0.75rem; text-decoration: none; display: block; }
-
-  .footer-h {
-    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.12em; color: rgba(255,255,255,0.58); margin-bottom: 1.1rem;
-  }
-
-  .footer-link {
-    display: block; font-size: 0.875rem;
-    color: rgba(255,255,255,0.52);
-    background: none; border: none; text-align: left;
-    padding: 0.3rem 0; transition: color 0.2s;
-  }
-
-  .footer-link:hover { color: #5aa3e0; }
-
-  .footer-contact { font-size: 0.875rem; color: rgba(255,255,255,0.48); line-height: 1.65; margin-bottom: 0.5rem; }
-  .footer-contact a { color: #5aa3e0; text-decoration: none; }
-
-  .footer-bottom {
-    max-width: 1200px; margin: 0 auto;
-    border-top: 1px solid rgba(255,255,255,0.07);
-    padding-top: 1.5rem;
-    display: flex; justify-content: space-between;
-    align-items: center; flex-wrap: wrap; gap: 1rem;
-  }
-
-  .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.55); }
-
-  /* UTILITIES */
-  .bg-white { background: var(--white); }
-  .bg-bg { background: var(--bg); }
-  .bg-blue { background: var(--blue); }
-  .border-top { border-top: 1px solid var(--border); }
-  .border-bottom { border-bottom: 1px solid var(--border); }
-  .text-center { text-align: center; }
-  .mt-1 { margin-top: 1rem; }
-  .mt-2 { margin-top: 2rem; }
-  .mt-3 { margin-top: 3rem; }
-  .mb-2 { margin-bottom: 2rem; }
-  .flex-center { display: flex; justify-content: center; }
-
-  /* ANIMATIONS */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .fu { animation: fadeUp 0.55s ease both; }
-  .d1 { animation-delay: 0.08s; }
-  .d2 { animation-delay: 0.16s; }
-  .d3 { animation-delay: 0.24s; }
-  .d4 { animation-delay: 0.32s; }
-  .d5 { animation-delay: 0.42s; }
-`;
+// eslint-disable-next-line react-refresh/only-export-components -- shared with the prerender step
+export { css };
 
 /* ─── SHARED COMPONENTS ─────────────────────────────────────── */
+
+/* ─── ICONS: one line-icon set in place of emoji ─────────────────── */
+const EMOJI_ICONS = {
+  "🎮": Gamepad2, "💬": MessageCircle, "🎯": Target, "🔥": Flame, "🤖": Bot, "🌐": Globe, "🐍": Terminal,
+  "📊": ChartColumn, "⚙️": Cog, "👾": Sparkles, "🛠️": Wrench, "👥": Users, "🗺️": MapIcon, "🏠": House,
+  "📞": Phone, "🚀": CircleCheck, "👤": User, "✉️": Mail, "📍": MapPin, "💻": Laptop, "🗓️": CalendarDays,
+  "🧱": Blocks, "⚡": Zap, "🏗️": Building2, "📈": TrendingUp, "🏕️": Tent,
+};
+function Icon({ e, size = 20 }) {
+  const C = EMOJI_ICONS[e];
+  return C ? <C size={size} strokeWidth={1.75} aria-hidden="true" /> : null;
+}
+const initials = name => name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+
+/* ─── HERO CODE WINDOW: a student's first game, typeset like a real editor ─── */
+const HERO_CODE = [
+  [["c", "# Obstacle Dodger: dodge the falling rocks"]],
+  [["k", "import"], ["", " random, pygame"]],
+  [],
+  [["", "player = pygame."], ["f", "Rect"], ["", "("], ["n", "180"], ["", ", "], ["n", "340"], ["", ", "], ["n", "40"], ["", ", "], ["n", "40"], ["", ")"]],
+  [["", "rocks, score, running = [], "], ["n", "0"], ["", ", "], ["k", "True"]],
+  [],
+  [["k", "while"], ["", " running:"]],
+  [["", "    "], ["k", "if"], ["", " random."], ["f", "random"], ["", "() < "], ["n", "0.03"], ["", ":"]],
+  [["", "        x = random."], ["f", "randint"], ["", "("], ["n", "0"], ["", ", "], ["n", "360"], ["", ")"]],
+  [["", "        rocks."], ["f", "append"], ["", "(pygame."], ["f", "Rect"], ["", "(x, "], ["n", "0"], ["", ", "], ["n", "30"], ["", ", "], ["n", "30"], ["", "))"]],
+  [["", "    "], ["k", "for"], ["", " rock "], ["k", "in"], ["", " rocks:"]],
+  [["", "        rock.y += "], ["n", "6"]],
+  [["", "        "], ["k", "if"], ["", " rock."], ["f", "colliderect"], ["", "(player):"]],
+  [["", "            running = "], ["k", "False"]],
+  [["", "    score += "], ["n", "1"]],
+  [],
+  [["f", "print"], ["", "("], ["s", "\"Game over! Score:\""], ["", ", score)"]],
+];
+
+function CodeWindow() {
+  return (
+    <div className="code-win" aria-hidden="true">
+      <div className="code-bar">
+        <span className="code-dot" /><span className="code-dot" /><span className="code-dot" />
+        <span className="code-tab">dodger.py</span>
+      </div>
+      <div className="code-body">
+        {HERO_CODE.map((line, i) => (
+          <div className="code-line" key={i}>
+            <span className="code-ln">{i + 1}</span>
+            <span className="code-src">{line.length ? line.map(([t, txt], j) => t ? <span key={j} className={"tok-" + t}>{txt}</span> : txt) : " "}</span>
+          </div>
+        ))}
+      </div>
+      <div className="code-term">
+        <div><span className="term-prompt">$</span> python dodger.py</div>
+        <div>Game over! Score: 412<span className="term-caret" /></div>
+      </div>
+    </div>
+  );
+}
+
 
 function Pill({ children, white }) {
   return (
@@ -1095,7 +203,7 @@ function WhatsAppFloat() {
       rel="noreferrer"
       aria-label="Chat on WhatsApp"
     >
-      <span className="wa-float-icon" aria-hidden="true">💬</span>
+      <span className="wa-float-icon"><MessageCircle size={20} strokeWidth={1.9} aria-hidden="true" /></span>
       <span className="wa-float-text">Chat on WhatsApp</span>
     </a>
   );
@@ -1211,7 +319,7 @@ function FreeSessionPage() {
             {FREE_SESSIONS.map(s => (
               <div className="course-card" key={s.name}>
                 <span className={"course-level lv-" + s.level}>{s.ages}</span>
-                <div className="course-icon">{s.icon}</div>
+                <div className="course-icon"><Icon e={s.icon} size={22} /></div>
                 <h3 className="course-name">{s.name}</h3>
                 <div className="course-desc">{s.desc}</div>
                 <div className="course-meta">
@@ -1332,7 +440,7 @@ function CourseFinderPage({ setPage }) {
             {ranked.slice(0, 2).map((c, i) => (
               <div className="course-card" key={c.id}>
                 <span className="finder-tag">{i === 0 ? "Best fit" : "Also worth a look"}</span>
-                <div className="course-icon">{c.icon}</div>
+                <div className="course-icon"><Icon e={c.icon} size={22} /></div>
                 <div className="course-name">{c.name}</div>
                 <div className="course-desc">{c.desc}</div>
                 <div className="course-meta">
@@ -1341,7 +449,7 @@ function CourseFinderPage({ setPage }) {
                   <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
                 </div>
                 {perClassLine(c) && <div className="course-perclass">{perClassLine(c)}</div>}
-                <div className="course-outcome">🎯 {c.outcome}</div>
+                <div className="course-outcome"><Icon e="🎯" size={16} /><span>{c.outcome}</span></div>
                 {i === 0 && (
                   <div className="finder-actions">
                     <a className="btn-blue" href={`https://tally.so/r/gb5zXP?utm_source=course-finder&utm_medium=website&utm_campaign=${c.id}`}>Try a free session first</a>
@@ -1556,8 +664,6 @@ function HomePage({ setPage }) {
     <>
       {/* HERO */}
       <div className="hero-wrap">
-        <div className="hero-blob hero-blob-1" />
-        <div className="hero-blob hero-blob-2" />
         <div className="hero-inner">
           {/* Left */}
           <div>
@@ -1584,12 +690,13 @@ function HomePage({ setPage }) {
             </div>
           </div>
 
-          {/* Right card */}
+          {/* Right: a student's first game, and who is learning */}
           <div className="hero-card-col fu d3">
+            <CodeWindow />
             <div className="hero-card">
-              <div className="hero-card-badge">🔥 6 spots left</div>
+              <div className="hero-card-badge"><Flame size={13} strokeWidth={2} aria-hidden="true" /> 6 spots left</div>
               <div className="hero-card-head">
-                <div className="hero-card-av">👦</div>
+                <div className="hero-card-av" aria-hidden="true">R</div>
                 <div>
                   <div className="hero-card-name">Rohan, Grade 9</div>
                   <div className="hero-card-sub">Enrolled this semester</div>
@@ -1597,7 +704,7 @@ function HomePage({ setPage }) {
               </div>
               {[{ icon: "🤖", name: "AI and ML", tag: "Intermediate" }, { icon: "🌐", name: "Web Dev", tag: "Beginner" }, { icon: "🐍", name: "Python Essentials", tag: "Beginner" }].map(c => (
                 <div className="hero-card-row" key={c.name}>
-                  <div className="hero-card-row-icon">{c.icon}</div>
+                  <div className="hero-card-row-icon"><Icon e={c.icon} size={18} /></div>
                   <div>
                     <div className="hero-card-row-name">{c.name}</div>
                     <div className="hero-card-tag">{c.tag}</div>
@@ -1647,7 +754,7 @@ function HomePage({ setPage }) {
               { e: "⚙️", t: "Software Systems", d: "OOP-designed apps in C++ — library managers, vehicle simulations, character-based games." },
             ].map(p => (
               <div className="build-card" key={p.t}>
-                <div className="build-emoji">{p.e}</div>
+                <div className="build-emoji"><Icon e={p.e} size={22} /></div>
                 <div className="build-title">{p.t}</div>
                 <div className="build-desc">{p.d}</div>
               </div>
@@ -1666,7 +773,7 @@ function HomePage({ setPage }) {
             {COURSES.slice(0, 6).map(c => (
               <div className="course-card" key={c.id}>
                 <span className={"course-level lv-" + c.level}>{c.levelLabel}</span>
-                <div className="course-icon">{c.icon}</div>
+                <div className="course-icon"><Icon e={c.icon} size={22} /></div>
                 <div className="course-name">{c.name}</div>
                 <div className="course-desc">{c.desc}</div>
                 <div className="course-meta">
@@ -1703,7 +810,7 @@ function HomePage({ setPage }) {
               { i: "🏠", t: "We come to you", d: "Offline classes right in your society or locality. Get 4 students together and we set up." },
             ].map(w => (
               <div className="why-card" key={w.t}>
-                <div className="why-icon">{w.i}</div>
+                <div className="why-icon"><Icon e={w.i} size={22} /></div>
                 <div className="why-title">{w.t}</div>
                 <div className="why-desc">{w.d}</div>
               </div>
@@ -1751,8 +858,8 @@ function HomePage({ setPage }) {
               { av: "👨", q: "The small batch size is what makes the difference. My daughter gets attention every class. She finished the AI course with a complete ML project — I couldn't believe it.", nm: "Rohan Kapoor", rl: "Parent · Grade 10 student" },
             ].map(t => (
               <div className="testi-card" key={t.nm}>
-                <div className="testi-av">{t.av}</div>
-                <div className="testi-stars">★★★★★</div>
+                <div className="testi-av" aria-hidden="true">{initials(t.nm)}</div>
+                <div className="testi-stars" role="img" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map(i => <Star key={i} size={15} fill="currentColor" strokeWidth={0} aria-hidden="true" />)}</div>
                 <div className="testi-quote">{t.q}</div>
                 <div className="testi-name">{t.nm}</div>
                 <div className="testi-role">{t.rl}</div>
@@ -1806,7 +913,7 @@ function CoursesPage({ setPage }) {
             {COURSES.map(c => (
               <div className="course-card" key={c.id}>
                 <span className={"course-level lv-" + c.level}>{c.levelLabel}</span>
-                <div className="course-icon">{c.icon}</div>
+                <div className="course-icon"><Icon e={c.icon} size={22} /></div>
                 <div className="course-name">{c.name}</div>
                 <div className="course-desc">{c.desc}</div>
                 <div className="course-meta">
@@ -1815,7 +922,7 @@ function CoursesPage({ setPage }) {
                   <div className="meta-item"><strong>{c.age}</strong><span>Age</span></div>
                 </div>
                 {perClassLine(c) && <div className="course-perclass">{perClassLine(c)}</div>}
-                <div className="course-outcome">🎯 {c.outcome}</div>
+                <div className="course-outcome"><Icon e="🎯" size={16} /><span>{c.outcome}</span></div>
                 <button className="btn-course" onClick={() => setPage("Contact")}>Book Your Demo Now</button>
               </div>
             ))}
@@ -1871,7 +978,7 @@ function CampPage({ setPage }) {
                 { e: "🤖", t: "AI Introduction", d: "Get a taste of what AI actually is and build your first simple AI-powered program." },
               ].map(f => (
                 <div className="camp-feat" key={f.t}>
-                  <div className="camp-feat-icon">{f.e}</div>
+                  <div className="camp-feat-icon"><Icon e={f.e} size={22} /></div>
                   <div className="camp-feat-title">{f.t}</div>
                   <div className="camp-feat-desc">{f.d}</div>
                 </div>
@@ -1964,7 +1071,7 @@ function AboutPage({ setPage }) {
                   <div className="founder-name">{f.name}</div>
                   <div className="founder-role">{f.role}</div>
                   <div className="founder-bio">{f.bio}</div>
-                  <div className="founder-ph">📞 <a href={"tel:" + f.tel}>{f.ph}</a></div>
+                  <div className="founder-ph"><Phone size={14} aria-hidden="true" /> <a href={"tel:" + f.tel}>{f.ph}</a></div>
                 </div>
               ))}
             </div>
@@ -2026,7 +1133,7 @@ function ContactPage() {
         {/* FORM */}
         <div className="form-box">
           <Pill>Book a demo</Pill>
-          <h2 style={{ fontFamily: "'Poppins', sans-serif", fontSize: "clamp(1.8rem,3vw,2.3rem)", fontWeight: 800, letterSpacing: "-0.02em", marginBottom: "0.5rem", lineHeight: 1.2, color: "var(--ink)" }}>
+          <h2 style={{ fontFamily: "var(--font)", fontSize: "clamp(1.8rem,3vw,2.3rem)", fontWeight: 800, letterSpacing: "-0.02em", marginBottom: "0.5rem", lineHeight: 1.2, color: "var(--ink)" }}>
             Let's get <span style={{ color: "var(--blue)" }}>started.</span>
           </h2>
           <p style={{ color: "var(--muted)", fontSize: "0.9rem", marginBottom: "2rem", lineHeight: 1.7 }}>
@@ -2035,13 +1142,13 @@ function ContactPage() {
 
           {waLink && !sent ? (
             <div className="success-box">
-              <div className="success-emoji">💬</div>
+              <div className="success-emoji"><MessageCircle size={28} strokeWidth={1.75} aria-hidden="true" /></div>
               <div className="success-title">One last step</div>
               <div className="success-sub">
                 WhatsApp should have opened with your details. Press <strong style={{ color: "var(--blue)" }}>Send</strong> there so we receive your request; we reply within 24 hours.
               </div>
               <a className="wa-btn" href={waLink} target="_blank" rel="noreferrer" style={{ marginTop: "1.25rem" }}>
-                <span style={{ fontSize: "1.2rem" }}>💬</span> Open WhatsApp again
+                <MessageCircle size={18} strokeWidth={1.9} aria-hidden="true" /> Open WhatsApp again
               </a>
               <div className="success-sub" style={{ marginTop: "1rem", fontSize: "0.82rem" }}>
                 Prefer a call? <a href="tel:+919920799534" style={{ color: "var(--blue)", fontWeight: 600 }}>+91 99207 99534</a>
@@ -2049,7 +1156,7 @@ function ContactPage() {
             </div>
           ) : sent ? (
             <div className="success-box">
-              <div className="success-emoji">🚀</div>
+              <div className="success-emoji"><CircleCheck size={28} strokeWidth={1.75} aria-hidden="true" /></div>
               <div className="success-title">You are on the list!</div>
               <div className="success-sub">
                 We will reach out to <strong style={{ color: "var(--blue)" }}>{form.name}</strong> at{" "}
@@ -2114,7 +1221,7 @@ function ContactPage() {
             { icon: "📍", label: "Address", val: "B-52, Veera Desai Industrial Estate, Andheri West, Mumbai", href: null },
           ].map(d => (
             <div className="c-detail" key={d.label}>
-              <div className="c-detail-icon">{d.icon}</div>
+              <div className="c-detail-icon"><Icon e={d.icon} size={18} /></div>
               <div>
                 <span className="c-detail-label">{d.label}</span>
                 <div className="c-detail-val">
@@ -2125,7 +1232,7 @@ function ContactPage() {
           ))}
 
           <a className="wa-btn" href="https://wa.me/919920799534" target="_blank" rel="noreferrer">
-            <span style={{ fontSize: "1.2rem" }}>💬</span> WhatsApp Us Now
+            <MessageCircle size={18} strokeWidth={1.9} aria-hidden="true" /> WhatsApp Us Now
           </a>
 
           <div className="info-box">
@@ -2136,7 +1243,7 @@ function ContactPage() {
               ["🗓️", "Flexible", "Weekend and weekday batches available"],
             ].map(([e, t, d]) => (
               <div className="info-row" key={t}>
-                <span>{e}</span>
+                <span className="info-ico"><Icon e={e} size={16} /></span>
                 <span><strong>{t}</strong> — {d}</span>
               </div>
             ))}
