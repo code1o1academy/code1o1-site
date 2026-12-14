@@ -2,12 +2,13 @@
 // Every title and description below reuses wording that already appears on the page it describes.
 
 import { GUIDES, guidePageKey } from "./guides.js";
+import { FAQ } from "./faq.js";
 
 export const SITE_URL = "https://www.code1o1.com";
 
 export const PAGE_PATHS = {
   Home: "/", Courses: "/courses", Camp: "/camp", About: "/about", Contact: "/contact", FreeSession: "/free-session",
-  Guides: "/guides", CourseFinder: "/course-finder", Puzzles: "/puzzles",
+  Guides: "/guides", CourseFinder: "/course-finder", Puzzles: "/puzzles", FAQ: "/faq",
   ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), "/guides/" + g.slug])),
 };
 
@@ -16,6 +17,7 @@ export const PAGE_LABELS = {
   FreeSession: "Free Session",
   CourseFinder: "Course Finder",
   Puzzles: "Free Puzzles",
+  FAQ: "Parent FAQ",
   ...Object.fromEntries(GUIDES.map(g => [guidePageKey(g.slug), g.navTitle])),
 };
 export const pageLabel = page => PAGE_LABELS[page] || page;
@@ -53,6 +55,10 @@ export const PAGE_META = {
   CourseFinder: {
     title: "Which coding course fits my child? A three-question course finder | Code1o1",
     description: "Answer three questions about your child's age, experience and interests to see which Code1o1 course fits best, with fees, duration and a free session to try.",
+  },
+  FAQ: {
+    title: "Questions parents ask: fees, timings, ages and free sessions | Code1o1",
+    description: "Straight answers for parents: what Code1o1's courses cost, how often classes run, which ages we teach, how to pay, and how to try a free session first.",
   },
   Puzzles: {
     title: "Free computational thinking puzzles for ages 10–13 (printable) | Code1o1",
@@ -200,6 +206,16 @@ function sessionEvents(now, weeks = 8) {
   return events.sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
+const stripLinks = text => text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+function faqLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: stripLinks(f.a) } })),
+  };
+}
+
 function articleLd(guide) {
   return {
     "@context": "https://schema.org",
@@ -224,6 +240,7 @@ export function headTags(page, courses) {
   if (page === "FreeSession") blocks.push(...sessionEvents(new Date()));
   const guide = GUIDES.find(g => guidePageKey(g.slug) === page);
   if (guide) blocks.push(articleLd(guide));
+  if (page === "FAQ") blocks.push(faqLd());
   const jsonLd = blocks
     .map(b => `<script type="application/ld+json">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`)
     .join("\n    ");
