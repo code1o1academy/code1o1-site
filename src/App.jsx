@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel } from "./seo.js";
 import { GUIDES, guidePageKey, guideFromKey } from "./guides.js";
+import { FAQ } from "./faq.js";
 
 const WHATSAPP_NUMBER = "919920799534";
 const WHATSAPP_GREETING = "Hi Code1o1, I'd like to know more about your coding classes.";
@@ -1112,7 +1113,7 @@ function Footer({ setPage }) {
         </div>
         <div>
           <div className="footer-h">Pages</div>
-          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "CourseFinder", "Guides", "Puzzles"].map(p => (
+          {["Home", "Courses", "Camp", "About", "Contact", "FreeSession", "CourseFinder", "FAQ", "Guides", "Puzzles"].map(p => (
             <PageLink key={p} to={p} setPage={setPage} className="footer-link">{pageLabel(p)}</PageLink>
           ))}
         </div>
@@ -1422,6 +1423,34 @@ function PuzzlesPage({ setPage }) {
           <div>
             <div className="guide-cta-title">Enjoyed these? Try real code next.</div>
             <div className="guide-cta-sub">A free one-hour session online every weekend. Ages 10–14 on Saturday, 13–18 on Sunday.</div>
+          </div>
+          <PageLink to="FreeSession" setPage={setPage} className="btn-blue">See the sessions</PageLink>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── PARENT FAQ ─────────────────────────────────────────────── */
+function FaqPage({ setPage }) {
+  return (
+    <div className="bg-white" style={{ minHeight: "80vh" }}>
+      <div className="guide-head">
+        <Pill>Questions parents ask</Pill>
+        <h1 className="guide-title">Fees, timings, ages and free sessions</h1>
+        <p className="sub-text" style={{ maxWidth: "620px" }}>Straight answers to the questions parents ask us most. Anything else, WhatsApp us on +91 99207 99534.</p>
+      </div>
+      <div className="guide-body">
+        {FAQ.map(f => (
+          <section key={f.q}>
+            <h2>{f.q}</h2>
+            <p>{richText(f.a)}</p>
+          </section>
+        ))}
+        <div className="guide-cta">
+          <div>
+            <div className="guide-cta-title">Try a free coding session this weekend</div>
+            <div className="guide-cta-sub">One hour, live online. Ages 10–14 on Saturday, 13–18 on Sunday.</div>
           </div>
           <PageLink to="FreeSession" setPage={setPage} className="btn-blue">See the sessions</PageLink>
         </div>
@@ -2149,6 +2178,7 @@ export default function App({ initialPage = "Home" }) {
       {page === "Guides" && <GuidesIndexPage setPage={navigate} />}
       {page === "CourseFinder" && <CourseFinderPage setPage={navigate} />}
       {page === "Puzzles" && <PuzzlesPage setPage={navigate} />}
+      {page === "FAQ" && <FaqPage setPage={navigate} />}
       {guideFromKey(page) && <GuidePage guide={guideFromKey(page)} setPage={navigate} />}
       <Footer setPage={navigate} />
       {page !== "Contact" && <WhatsAppFloat />}
