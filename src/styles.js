@@ -543,6 +543,9 @@ export const css = `
   .finder-note { font-size: 0.9rem; color: var(--muted); margin-top: 1.25rem; line-height: 1.6; }
   a.finder-link { color: var(--blue); font-weight: 600; font-size: 0.95rem; text-decoration: none; border-bottom: 1px solid rgba(15,76,129,0.3); }
   a.finder-link:hover { border-color: var(--blue); }
+  a.wa-share { display: inline-flex; align-items: center; gap: 0.4rem; line-height: 1.5; }
+  .share-row { display: flex; align-items: center; gap: 0.5rem 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; font-size: 0.95rem; color: var(--muted); }
+  .guide-body .share-row { margin-top: 1.75rem; }
 
   /* GUIDES AND FAQ */
   .guide-head { padding: 7.5rem 6% 2.5rem; max-width: 820px; margin: 0 auto; }
@@ -572,6 +575,8 @@ export const css = `
   .guide-cta-title { font-weight: 600; font-size: 1.2rem; color: white; }
   .guide-cta-sub { font-size: 0.93rem; color: rgba(255,255,255,0.75); margin-top: 0.25rem; }
   .guide-cta .btn-blue { background: var(--white); color: var(--navy); border-color: var(--white); box-shadow: none; }
+  /* inside guides and the FAQ, keep the white button's words navy (".guide-body a.btn-blue" made them white on white) */
+  .guide-body .guide-cta a.btn-blue { color: var(--navy); }
   .guide-list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 2.25rem; }
   .guide-card { display: block; background: var(--white); padding: 1.6rem 1.75rem; text-decoration: none; transition: background 0.15s; }
   .guide-card:hover { background: #FAFBFD; }
