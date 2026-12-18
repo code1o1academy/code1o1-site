@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Gamepad2, MessageCircle, Target, Flame, Bot, Globe, Terminal, ChartColumn, Cog, Users, Wrench, Map as MapIcon, House, Phone, CircleCheck, User, Mail, MapPin, Laptop, CalendarDays, Blocks, Zap, Building2, TrendingUp, Tent, Star, Sparkles } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel } from "./seo.js";
+import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel, SITE_URL } from "./seo.js";
 import { GUIDES, guidePageKey, guideFromKey } from "./guides.js";
 import { css } from "./styles.js";
 import { FAQ } from "./faq.js";
@@ -281,14 +281,51 @@ const FREE_SESSIONS = [
 ];
 
 /* Keep a shared link's utm tags (e.g. ?utm_source=whatsapp) on the way to the form, so sign-ups show where they came from */
-function carryUtmTags(e) {
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"];
+const UTM_STORE = "c101-utm";
+
+/* The utm tags in this page's address, if any */
+function utmTagsHere() {
   const incoming = new URLSearchParams(window.location.search);
+  return Object.fromEntries(UTM_KEYS.filter(k => incoming.get(k)).map(k => [k, incoming.get(k)]));
+}
+
+/* Remember the tags a visitor arrived with, so a shared guide or puzzle link still shows its source
+   after the visitor moves on to the free-session page */
+function rememberUtmTags() {
+  const tags = utmTagsHere();
+  if (!Object.keys(tags).length) return;
+  try { sessionStorage.setItem(UTM_STORE, JSON.stringify(tags)); } catch { /* storage unavailable: the page's own tags still work */ }
+}
+
+function rememberedUtmTags() {
+  try { return JSON.parse(sessionStorage.getItem(UTM_STORE) || "{}") || {}; } catch { return {}; }
+}
+
+function carryUtmTags(e) {
+  const here = utmTagsHere();
+  const tags = Object.keys(here).length ? here : rememberedUtmTags();
   const target = new URL(FREE_SESSION_FORM);
-  for (const k of ["utm_source", "utm_medium", "utm_campaign"]) {
-    if (incoming.get(k)) target.searchParams.set(k, incoming.get(k));
+  for (const k of UTM_KEYS) {
+    if (typeof tags[k] === "string" && tags[k]) target.searchParams.set(k, tags[k]);
   }
   e.currentTarget.href = target.toString();
 }
+
+/* ─── SHARE ON WHATSAPP ──────────────────────────────────────── */
+/* The visitor picks who to send it to in their own WhatsApp; the shared link is tagged
+   (utm_source=whatsapp-share) so a sign-up that comes from it shows where it came from. */
+function WhatsAppShare({ page, text, label, campaign }) {
+  const url = `${SITE_URL}${PAGE_PATHS[page]}?utm_source=whatsapp-share&utm_medium=share-button&utm_campaign=${campaign}`;
+  return (
+    <a className="finder-link wa-share no-print" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">
+      <MessageCircle size={16} strokeWidth={1.9} aria-hidden="true" />{label}
+    </a>
+  );
+}
+
+const FREE_SESSION_SHARE_TEXT = "Free one-hour coding session for kids every weekend: " +
+  FREE_SESSIONS.map(s => `${s.day} ${s.time}, ${s.ages.toLowerCase()}`).join("; ") + ".";
 
 function FreeSessionPage() {
   return (
@@ -355,6 +392,10 @@ function FreeSessionPage() {
           <p className="sub-text" style={{ maxWidth: "none", marginTop: "2rem", fontSize: "0.95rem" }}>
             <strong style={{ color: "var(--ink)" }}>What your child needs:</strong> a laptop or desktop with internet.
           </p>
+          <div className="share-row no-print">
+            <span>Know a child who would enjoy this?</span>
+            <WhatsAppShare page="FreeSession" text={FREE_SESSION_SHARE_TEXT} label="Share on WhatsApp" campaign="free-session" />
+          </div>
         </div>
       </div>
 
@@ -512,6 +553,7 @@ function PuzzlesPage({ setPage }) {
         <div className="no-print" style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", marginTop: "1.5rem" }}>
           <button className="btn-blue" onClick={() => window.print()}>Print the puzzles</button>
           <PageLink to={guidePageKey("cbse-computational-thinking-ai-curriculum")} setPage={setPage} className="finder-link">Why this matters for CBSE Classes 3–8 →</PageLink>
+          <WhatsAppShare page="Puzzles" text="Eight free printable coding puzzles for ages 10–13. No computer needed, answers at the end:" label="Share the puzzles on WhatsApp" campaign="puzzles" />
         </div>
         <div className="puzzle-grid">
           {PUZZLES.map(pz => (
@@ -627,6 +669,10 @@ function GuidePage({ guide, setPage }) {
             <div className="guide-cta-sub">One hour, live online. Ages 10–14 on Saturday, 13–18 on Sunday.</div>
           </div>
           <PageLink to="FreeSession" setPage={setPage} className="btn-blue">See the sessions</PageLink>
+        </div>
+        <div className="share-row no-print">
+          <span>Useful for another parent?</span>
+          <WhatsAppShare page={guidePageKey(guide.slug)} text={guide.title} label="Share this guide on WhatsApp" campaign={guide.slug} />
         </div>
         <div className="guide-sources">
           <h2>Sources</h2>
@@ -1271,6 +1317,8 @@ export default function App({ initialPage = "Home" }) {
       if (el) el.remove();
     };
   }, []);
+
+  useEffect(() => { rememberUtmTags(); }, []);
 
   useEffect(() => {
     function onPopState() {
