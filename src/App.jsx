@@ -302,6 +302,14 @@ function rememberedUtmTags() {
   try { return JSON.parse(sessionStorage.getItem(UTM_STORE) || "{}") || {}; } catch { return {}; }
 }
 
+/* A visitor who arrived with no tags and moves on to the free-session page from the home or courses page
+   is tagged with that page (utm_source=website, utm_medium=home-page or courses-page), so sign-ups show
+   which page sent them. Tags a visitor arrived with are never replaced. */
+function rememberInternalSource(medium) {
+  if (Object.keys(utmTagsHere()).length || Object.keys(rememberedUtmTags()).length) return;
+  try { sessionStorage.setItem(UTM_STORE, JSON.stringify({ utm_source: "website", utm_medium: medium })); } catch { /* storage unavailable: the form keeps its default tags */ }
+}
+
 function carryUtmTags(e) {
   const here = utmTagsHere();
   const tags = Object.keys(here).length ? here : rememberedUtmTags();
@@ -326,6 +334,30 @@ function WhatsAppShare({ page, text, label, campaign }) {
 
 const FREE_SESSION_SHARE_TEXT = "Free one-hour coding session for kids every weekend: " +
   FREE_SESSIONS.map(s => `${s.day} ${s.time}, ${s.ages.toLowerCase()}`).join("; ") + ".";
+
+/* ─── FREE SESSION BAND (home page) ──────────────────────────── */
+/* Points visitors who land on the home page to the free weekend session, the first step to sign up. */
+function FreeSessionBand({ setPage }) {
+  return (
+    <div className="bg-bg">
+      <div className="free-band-wrap">
+        <div className="free-band">
+          <div>
+            <Pill>Free weekend session</Pill>
+            <h2 className="free-band-title">Try a free coding session this weekend</h2>
+            <p className="free-band-sub">One hour, live online. Your child builds a small working project from scratch.</p>
+          </div>
+          <ul className="free-band-list">
+            {FREE_SESSIONS.map(s => (
+              <li key={s.name}><strong>{s.name}</strong><span>{s.day}, {s.time} · {s.ages}</span></li>
+            ))}
+          </ul>
+          <PageLink to="FreeSession" setPage={setPage} onNavigate={() => rememberInternalSource("home-page")} className="btn-blue">See the sessions</PageLink>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function FreeSessionPage() {
   return (
@@ -784,6 +816,9 @@ function HomePage({ setPage }) {
         </div>
       </div>
 
+      {/* FREE WEEKEND SESSION */}
+      <FreeSessionBand setPage={setPage} />
+
       {/* WHAT STUDENTS BUILD */}
       <div className="bg-white">
         <div className="section">
@@ -950,6 +985,9 @@ function CoursesPage({ setPage }) {
           <p className="sub-text">Every course is project-based, small-batch, and taught by mentors who actually code. Online or right in your society.</p>
           <div style={{ marginTop: "1.25rem" }}>
             <PageLink to="CourseFinder" setPage={setPage} className="finder-link">Not sure which one? Find the right course in three questions →</PageLink>
+          </div>
+          <div style={{ marginTop: "0.9rem" }}>
+            <PageLink to="FreeSession" setPage={setPage} onNavigate={() => rememberInternalSource("courses-page")} className="finder-link">Or try a free one-hour session this weekend →</PageLink>
           </div>
         </div>
       </div>

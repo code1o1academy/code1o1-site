@@ -584,6 +584,23 @@ export const css = `
   .guide-card-desc { font-size: 0.95rem; color: var(--muted); line-height: 1.6; max-width: 70ch; }
   .guide-card-meta { font-size: 0.82rem; color: var(--blue); font-weight: 600; margin-top: 0.7rem; }
 
+  /* FREE SESSION BAND (home page) */
+  .free-band-wrap { padding: 2.75rem 6%; max-width: 1200px; margin: 0 auto; }
+  .free-band {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.75rem 2rem;
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: 1.5rem 2.25rem;
+  }
+  .free-band .label-pill { margin-bottom: 0.6rem; }
+  .free-band-title { font-weight: 600; font-size: 1.3rem; color: var(--ink); line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+  .free-band-sub { font-size: 0.95rem; color: var(--muted); line-height: 1.6; margin-top: 0.35rem; }
+  .free-band-list { list-style: none; display: grid; gap: 0.75rem; }
+  .free-band-list li { display: flex; flex-direction: column; gap: 0.1rem; padding-left: 0.85rem; border-left: 2px solid var(--blue); font-size: 0.93rem; color: var(--ink-2); line-height: 1.45; }
+  .free-band-list strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 860px) {
+    .free-band { grid-template-columns: 1fr; padding: 1.5rem; }
+    .free-band .btn-blue { justify-self: start; }
+  }
+
   /* PUZZLES */
   .puzzle-grid { display: grid; gap: 1.25rem; margin-top: 2rem; }
   .puzzle { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.75rem 2rem; break-inside: avoid; }
