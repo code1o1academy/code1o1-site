@@ -378,3 +378,12 @@ export const GUIDES = [
 
 export const guidePageKey = slug => "Guide:" + slug;
 export const guideFromKey = key => GUIDES.find(g => guidePageKey(g.slug) === key);
+
+/* "More guides for parents" under each guide: the next guides in the list, wrapping round,
+   so every guide is linked from the same number of others and no guide is left unlinked. */
+export function relatedGuides(slug, count = 3) {
+  const i = GUIDES.findIndex(g => g.slug === slug);
+  if (i < 0) return [];
+  const n = Math.min(count, GUIDES.length - 1);
+  return Array.from({ length: n }, (_, k) => GUIDES[(i + 1 + k) % GUIDES.length]);
+}

@@ -583,6 +583,11 @@ export const css = `
   .guide-card-title { font-weight: 600; font-size: 1.12rem; color: var(--ink); line-height: 1.35; margin-bottom: 0.35rem; letter-spacing: -0.01em; }
   .guide-card-desc { font-size: 0.95rem; color: var(--muted); line-height: 1.6; max-width: 70ch; }
   .guide-card-meta { font-size: 0.82rem; color: var(--blue); font-weight: 600; margin-top: 0.7rem; }
+  /* "More guides for parents" at the end of each guide */
+  .guide-related { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.5rem; }
+  .guide-related h2 { font-size: 1.2rem; margin-top: 0; }
+  .guide-related .guide-list { margin-top: 1rem; }
+  .guide-body .guide-related a.guide-card { font-weight: 400; padding: 1.25rem 1.4rem; }
 
   /* FREE SESSION BAND (home page) */
   .free-band-wrap { padding: 2.75rem 6%; max-width: 1200px; margin: 0 auto; }

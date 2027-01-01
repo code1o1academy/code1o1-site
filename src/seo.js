@@ -232,6 +232,16 @@ function articleLd(guide) {
   };
 }
 
+/* Home › Guides › this guide, so search results can show where the page sits on the site. */
+function guideBreadcrumbLd(guide) {
+  const trail = [["Home", pageUrl("Home")], [pageLabel("Guides"), pageUrl("Guides")], [guide.title, pageUrl(guidePageKey(guide.slug))]];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+  };
+}
+
 export function headTags(page, courses) {
   const meta = PAGE_META[page] || PAGE_META.Home;
   const url = pageUrl(page);
@@ -239,7 +249,7 @@ export function headTags(page, courses) {
   if (page === "Courses" || page === "Home") blocks.push(courseList(courses));
   if (page === "FreeSession") blocks.push(...sessionEvents(new Date()));
   const guide = GUIDES.find(g => guidePageKey(g.slug) === page);
-  if (guide) blocks.push(articleLd(guide));
+  if (guide) blocks.push(articleLd(guide), guideBreadcrumbLd(guide));
   if (page === "FAQ") blocks.push(faqLd());
   const jsonLd = blocks
     .map(b => `<script type="application/ld+json">${JSON.stringify(b).replace(/</g, "\\u003c")}</script>`)

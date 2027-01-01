@@ -3,7 +3,7 @@ import { Gamepad2, MessageCircle, Target, Flame, Bot, Globe, Terminal, ChartColu
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { applyPageHead, PAGE_PATHS, pageFromPath, pageLabel, SITE_URL } from "./seo.js";
-import { GUIDES, guidePageKey, guideFromKey } from "./guides.js";
+import { GUIDES, guidePageKey, guideFromKey, relatedGuides } from "./guides.js";
 import { css } from "./styles.js";
 import { FAQ } from "./faq.js";
 
@@ -706,6 +706,20 @@ function GuidePage({ guide, setPage }) {
           <span>Useful for another parent?</span>
           <WhatsAppShare page={guidePageKey(guide.slug)} text={guide.title} label="Share this guide on WhatsApp" campaign={guide.slug} />
         </div>
+        {relatedGuides(guide.slug).length > 0 && (
+          <nav className="guide-related no-print" aria-labelledby="guide-related-title">
+            <h2 id="guide-related-title">More guides for parents</h2>
+            <div className="guide-list">
+              {relatedGuides(guide.slug).map(g => (
+                <PageLink key={g.slug} to={guidePageKey(g.slug)} setPage={setPage} className="guide-card">
+                  <div className="guide-card-title">{g.title}</div>
+                  <div className="guide-card-desc">{g.description}</div>
+                  <div className="guide-card-meta">{formatGuideDate(g.updated)} · {g.readMinutes} min read</div>
+                </PageLink>
+              ))}
+            </div>
+          </nav>
+        )}
         <div className="guide-sources">
           <h2>Sources</h2>
           <ul>{guide.sources.map(src => <li key={src.url}><a href={src.url} target="_blank" rel="noopener">{src.label}</a></li>)}</ul>
